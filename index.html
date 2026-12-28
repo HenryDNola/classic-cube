@@ -16,7 +16,7 @@ h1{font-size:32px;line-height:1.05;font-weight:600;margin:0}
 dl{display:flex;gap:20px;margin:0;text-align:right}
 dl div{display:flex;flex-direction:column-reverse}
 dt{font-size:13px}dd{margin:0;font-size:22px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Classic Cube"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07080e"><meta property="og:title" content="Classic Cube 74"><meta property="og:description" content="A 3D puzzle cube you can play, scan and learn to solve."><meta property="og:image" content="icon-512.png"><script>window.cubeBuild={id:'cube-1134c1ecb0',when:'Dec 28, 3:14 AM'}</script></head><body>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Classic Cube"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07080e"><meta property="og:title" content="Classic Cube 74"><meta property="og:description" content="A 3D puzzle cube you can play, scan and learn to solve."><meta property="og:image" content="icon-512.png"><script>window.cubeBuild={id:'cube-9dabec7bc1',when:'Dec 28, 8:33 AM'}</script></head><body>
 <style>
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
@@ -227,7 +227,7 @@ const Solve=(()=>{
   const mv=(s,m)=>go(s,perm(...raw(m))),all=(s,ms,n=1)=>{while(n-->0)for(const m of ms)s=mv(s,m);return s};
   const face=(s,k)=>{for(;k-->0;)s=go(s,perm(1,null,-1));return s}; // turn the whole cube so the right side comes to the front
   const at=(s,x,y,z,f)=>s[id[key([x,y,z],...FACE[f])]],mid=(s,f)=>{const p=[0,0,0],[a,d]=FACE[f];p[a]=d;return at(s,...p,f)};
-  const A={cross:"F R U R' U' F'",fish:"R U R' U R U2 R'",lights:"R' F R' B2 R F' R' B2 R2",last:"R U' R U R U R U' R' U' R2",corner:"R U R' U'",kick:"R U R'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'"};
+  const A={cross:"F R U R' U' F'",fish:"R U R' U R U2 R'",lights:"R' F R' B2 R F' R' B2 R2",last:"R U' R U R U R U' R' U' R2",corner:"R U R' U'",kick:"R U R' U'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'"};
   Object.assign(A,{topFix:"F U' R",lowFix:"F' U' R",dropR:"R U R'",dropF:"F' U' F",dropU:"R U2 R' U' R U R'",right2:"U R U' R' F R' F' R",left2:"U' L' U L F' L F L'",ell:"F U R U' R' F'",tee:"R U R' U' R' F R2 U' R' U' R U R' F'",why:"F R U' R' U' R U R' F' R U R' U' R' F R F'",last2:"R2 U R U R' U' R' U' R' U R'"});
   for(const k in A)A[k]=A[k].split(' ');
   const use={},FISH={'f fish':"R U R' U R U2 R'",'f back fish':"R U2 R' U' R U' R'",'f h':"R U R' U R U' R' U R U2 R'",'f pi':"R U2 R2 U' R2 U' R2 U2 R",'f u':"R2 D R' U2 R D' R' U2 R'",'f t':"L F R' F' L' F R F'",'f bow':"F R' F' L F R F' L'"};for(const k in FISH)FISH[k]=FISH[k].split(' ');
@@ -918,7 +918,7 @@ function start(saved){
     down:(T,B)=>[`Match a petal's <b>side</b> color to the center below it. Then <b>rotate that side 180°</b>.`,'180°',`The petal flips down to ${B}. Then do the next one.`],
     corner:(T,B)=>[`Put an empty bottom corner at the <b>front-right</b>. Spin the top until a ${B} tile is right above it.`,'Handshake',`Repeat until ${B} is on the bottom.`],
     sideways:(T,B)=>[`${B} is in the corner already, but it faces <b>sideways</b>. Put it at the <b>front-right</b>, bottom row.`,'Handshake',`Repeat until ${B} is on the bottom.`],
-    kick:(T,B)=>[`The floor is ${B}, but a corner doesn't match its sides. Put that corner at the <b>front-right</b>, bottom row.`,'Part of a handshake','Do it 1 time. The corner pops up to the top.'],
+    kick:(T,B)=>[`The floor is ${B}, but a corner doesn't match its sides. Put that corner at the <b>front-right</b>, bottom row.`,'1 handshake',`${B} pops up. It should face you, in the <b>upper right corner</b> of the top row.`],
     home:(T,B)=>[`Look at the ${B} corner on top. Find the 2 centers with its <b>other 2 colors</b>, and put the spot between them at the <b>front-right</b>. Spin the top until the corner is right above it.`,'Handshake',`Repeat until ${B} is on the bottom.`],
     'go right':T=>[`Line up a top edge that has no ${T} with its center. The color on top of it matches the center on your <b>right</b>.`,'Right moves','The edge drops into the middle row, on the right.'],
     'go left':T=>[`Line up a top edge that has no ${T} with its center. The color on top of it matches the center on your <b>left</b>.`,'Left moves','The edge drops into the middle row, on the left.'],
@@ -995,7 +995,7 @@ function start(saved){
     'f u':T=>[`2 ${T} corners up, side by side. Put them at the <b>back</b>, so the other 2 face <b>you</b>.`,'1 time','The whole top is done.'],
     'f t':T=>[`2 ${T} corners up, side by side. Put them on the <b>right</b>.`,'1 time','The whole top is done.'],
     'f bow':T=>[`2 ${T} corners up, diagonal. Put the front-left corner's ${T} tile facing <b>you</b>.`,'1 time','The whole top is done.']});
-  const ART={'go right':['.......2.','.1..1o...','...o2....'],'go left':['.......2.','.1.o1....','....2....'],lined:['....T..2.','.1..1....','....2....'],corner:['....T...B','....1.11o','....2.o22'],sideways:['....T....','....1.11B','....2.222'],kick:['....T....','....1.112','....2.122'],home:['....T...B','....1.111','....2.222'],'mid right':['....T....','.....B...','.........'],'mid left':['....T....','...B.....','.........'],'low under':['....T....','.........','.........',1],'low front':['....T....','.......B.','.........'],'top front':['....T....','.B.......','.........'],down:['.B.BTB.B.','.1..1....','.........']};
+  const ART={'go right':['.......2.','.1..1o...','...o2....'],'go left':['.......2.','.1.o1....','....2....'],lined:['....T..2.','.1..1....','....2....'],corner:['....T...B','....1.11o','....2.o22'],sideways:['....T....','....1.11B','....2.222'],kick:['....T....','....1.112','....2.122'],popped:['....T....','..B.1.11o','....2.o22'],home:['....T...B','....1.111','....2.222'],'mid right':['....T....','.....B...','.........'],'mid left':['....T....','...B.....','.........'],'low under':['....T....','.........','.........',1],'low front':['....T....','.......B.','.........'],'top front':['....T....','.B.......','.........'],down:['.B.BTB.B.','.1..1....','.........']};
   function picture(tag,size){if(ART[tag])return iso(ART[tag],Math.round(size*1.4));const[v,g,a,l,r,f]=CASE[tag][1],side=Object.keys(SIDES).filter(s=>s!==TOP&&s!==BOTTOM),c={T:TOP,B:BOTTOM,1:side[0],2:side[2]};
     const box=(x,y,w,h,k)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c[k]?esc(skin.colors[c[k]]):'#8d86a3'}"/>`;let o='';
     [...g].forEach((k,i)=>o+=box(9+i%3*11,9+(i/3|0)*11,10,10,k));
@@ -1064,6 +1064,7 @@ function start(saved){
   const nest=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle=x.shadowColor=skin.frontGlow;x.fillStyle='rgba(255,243,166,.42)';x.beginPath();x.roundRect(20,20,88,88,14);x.fill();for(const[b,w]of[[16,9],[8,8],[0,7]]){x.shadowBlur=b;x.lineWidth=w;x.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide}),G=new THREE.Group();for(let i=0;i<3;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.42,1.42),m);q.renderOrder=5;G.add(q)}G.visible=false;root.add(G);return{G,m}})();
   function glowNest(){const line=!!(L&&L.step===3&&L.line&&!L.fin&&!L.prog&&!L.off),on=line||!!(L&&L.step===2&&L.slot&&!L.fin);nest.G.visible=on;if(!on)return;
     if(line){const H=L.line;[[[0,1,1],H[2]],[[0,0,1],H[2]],L.lined?[[0,1,1],H[1]]:[[1,0,1],H[0]]].forEach(([p,n],i)=>{const q=nest.G.children[i];q.position.copy(out(H,!L.lined&&!i?[1,0,1]:p)).addScaledVector(n,.64);q.quaternion.setFromUnitVectors(AX[2],n)});return}
+    if(L.popped){const H=L.slot;[[[1,1,1],H[2],.29],[[1,-1,1],H[2],.29],[[1,-1,1],H[0],.29]].forEach(([p,n,up],i)=>{const q=nest.G.children[i];q.position.copy(out(H,p)).addScaledVector(n,.5+up*.65);q.quaternion.setFromUnitVectors(AX[2],n)});return}
     const H=L.slot,c=out(H,[1,-1,1]);[[H[2],.2],[H[0],.2],[H[1].clone().negate(),.06]].forEach(([n,up],i)=>{const q=nest.G.children[i];q.position.copy(c).addScaledVector(n,.5+up*.5+.09);q.quaternion.setFromUnitVectors(AX[2],n)})}
   function glowFront(){glowNest();const on=!!(L&&L.H&&L.tag&&!L.fin&&!(L.step===2&&L.slot)&&!(L.step===3&&L.line)&&(L.ready||L.demo==='show'));halo.visible=on;dirty=true;
     if(on){halo.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...L.H));halo.position.copy(L.H[2]).multiplyScalar(1.5)}}
@@ -1118,7 +1119,7 @@ function start(saved){
     const H=grip(u,f),was=Solve.go(o,Solve.perm(m[0],m[1],-m[2])),n=s=>{const h=Solve.have(seen(s,H));return h.petals+h.homes};
     return n(was)===4?{H,was,ok:n(Solve.go(o,Solve.perm(...m)))===4}:null}
   function assess(fresh){ // read the cube and the way it is being held, and see whether the pattern is in place
-    if(L.mode==='my')mark();
+    L.popped=false;if(L.mode==='my')mark();
     const o=read(),u=topDir(o),[su,sf]=sees(),upright=su.dot(u)>.5;
     let H=grip(u,upright?sf:AX.find(x=>Math.abs(x.dot(u))<.5).clone()),S=seen(o,H);const wasFin=L.fin,row0=Solve.mem.row;Solve.phase(S,L.step==null&&!L.keep);const kept=L.step!=null;L.keep=0;if(L.mode==='ref'&&L.tag)Solve.mem.row=/kick|home/.test(L.tag)?1:0;const floor=L.mode!=='ref'&&Solve.step(S)===2;let at2=null;
     if(floor){let Z=L.slot;at2=Z&&Z[1].dot(u)>.5?Solve.here(seen(o,Z)):null;if(!at2){const k=Solve.slot(S)??0;Z=L.slot=turned(H,k);at2=Solve.here(seen(o,Z));L.turnTo=true}H=Z;S=seen(o,H)}else L.slot=null;
@@ -1139,9 +1140,10 @@ function start(saved){
     draw();fit();follow()}
   const spins=()=>{const m=real(L.H||grip(...sees()),'U');return[1,2,-1].map(k=>Solve.go(L.base0,Solve.perm(m[0],m[1],k)).join())}; // same cube, top layer spun
   function check0(undone){ // compare the cube with the list after every turn; works however you got there
-    if(L.demo||L.fin&&!undone)return;if(!undone&&L.start){L.back=L.start;L.back.tag=L.g.tag;L.start=null;
+    if(L.demo||L.fin&&!undone)return;if(L.popped){L.popped=false;L.good='';if(!undone){assess(true);return}}if(!undone&&L.start){L.back=L.start;L.back.tag=L.g.tag;L.start=null;
       if(L.mode==='my'&&trail.on&&!trail.rounds.some(q=>q.i===L.back.i))trail.rounds.push({k:L.step,i:L.back.i,tag:L.g.tag,view:L.back.view,row:L.row})}if(L.step===1&&L.mode!=='ref'){const now=read().join(),i=L.ready?L.states.indexOf(now):-1,q=L.seq[0];if(!L.flip&&L.ready&&i<0&&q?.m[1]==='2'&&!L.prog){const[a,l]=q.mv,o=L.states[0].split(',');if([1,-1].some(k=>Solve.go(o,Solve.perm(a,l,k)).join()===now)){L.half=true;L.note='';draw();follow();return}}L.half=false;if(i>0&&i<L.seq.length){L.prog=i;L.note='';draw();follow();return}assess();if(L.flip&&L.half&&L.H[2].clone().applyQuaternion(root.quaternion).z<.25)goTo(L.H);return}const now=read().join(),n=L.seq.length;L.half=false;let at=-1;
     for(const i of[L.prog+1,L.prog,...L.states.map((_,i)=>i).sort((a,b)=>Math.abs(a-L.prog)-Math.abs(b-L.prog))])if(L.states[i]===now){at=i;break}
+    if(at>0&&at===n&&L.g.tag==='kick'&&L.mode!=='ref'){L.popped=true;L.prog=n;L.off=false;L.good='Popped up!';sfx('right');if(!held(L.H))goTo(L.H);draw();follow();return}
     if(at>0&&at===n||at<0&&!L.prog&&!L.off&&L.H&&spins().includes(now)||L.fin||at<0&&undone&&!L.off){assess(at===n||L.fin||at<0&&undone);return}
     if(at<0&&L.seq[L.prog]?.m[1]==='2'){const[a,l]=L.seq[L.prog].mv,o=L.states[L.prog].split(',');L.half=[1,-1].some(k=>Solve.go(o,Solve.perm(a,l,k)).join()===now)}
     L.off=at<0&&!L.half;if(at===0&&!L.ready){assess();return}if(at>=0)L.prog=at;if(at>0&&!L.tag)L.tag=L.g.tag;draw();follow()}
@@ -1151,7 +1153,7 @@ function start(saved){
     return L.spin.length?[flat?now:L.H,L.spin[0]]:!L.place&&flat&&L.hintAt?.k?[now,L.hintAt.k===3?'turn back':'turn']:null};
   const AIM={U:'Spin the top LEFT',"U'":'Spin the top RIGHT',U2:'Spin the top LEFT TWICE',turn:'Turn the whole cube LEFT','turn back':'Turn the whole cube RIGHT'};
   function follow(){ // the arrow: first gets the pattern into place, then follows the list
-    if(L.demo)return;const q=L.seq[L.prog];if(!L.tag||!(L.arrow||L.place)||L.off||L.fin||!L.H||L.find&&!L.place||document.body.classList.contains('asking')){noArrow();return}
+    if(L.demo)return;if(L.popped){noArrow();return}const q=L.seq[L.prog];if(!L.tag||!(L.arrow||L.place)||L.off||L.fin||!L.H||L.find&&!L.place||document.body.classList.contains('asking')){noArrow();return}
     if(L.ready){if(L.arrow&&(L.step===1||held(L.H)))point(L.H,q.m);else noArrow();return} // looking from another side, 'right' and 'front' would mean something else
     const a=aim();if(a)point(...a);else noArrow();
     if(L.place&&!held(L.H))goTo(L.H)}
@@ -1177,7 +1179,8 @@ function start(saved){
       :L.flip&&L.mode!=='ref'?`${prog}${cheer}<br>${rule}`
       :L.find&&n===3&&L.mode!=='ref'?`${prog}${cheer}<br>Look at the 4 edges on top. Find one with <b>no ${T}</b>. Spin the top until its <b>side</b> color matches the center under it.`
       :n===3&&L.line&&L.held&&!L.off&&!L.prog?`${prog}${cheer}<br>${L.lined?`The ${col(L.above)} center is on the <b>${right?'right':'left'}</b>, so do the <b>${right?'Right':'Left'} moves</b>.`:`Every edge on top has ${T}. One edge is stuck in the wrong spot, and it's <b>glowing</b>. Do the Right moves once to pop it out.`}`
-      :n===2&&L.slot&&L.held&&!L.off?`${prog}${cheer}<br>${{kick:`The <b>glowing corner</b> doesn't match its sides. Pop it up to the top with these 3 moves.`,sideways:`${B} is in the <b>glowing corner</b>, but it faces sideways. Do the <b>handshake</b> until ${B} is on the bottom.`,corner:L.ready?`${B} is right above the <b>glowing corner</b>. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The <b>glowing corner</b> is empty. Spin the top until a ${B} tile is right above it.`,home:L.ready?`It's right above its home. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The ${B} corner on top also has ${col(L.near[0])} and ${col(L.near[1])}. Its home is <b>glowing</b>, between those 2 centers. Spin the top until it's right above.`}[g.tag]}`
+      :L.popped?`${prog}${cheer}<br>The ${B} tile should be <b>facing you</b>, in the <b>upper right corner</b> of the top row. Right below it is the <b>empty corner</b> it left in the ${B} floor.`
+      :n===2&&L.slot&&L.held&&!L.off?`${prog}${cheer}<br>${{kick:`The <b>glowing corner</b> doesn't match its sides. Do <b>1 handshake</b> to pop it up to the top.`,sideways:`${B} is in the <b>glowing corner</b>, but it faces sideways. Do the <b>handshake</b> until ${B} is on the bottom.`,corner:L.ready?`${B} is right above the <b>glowing corner</b>. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The <b>glowing corner</b> is empty. Spin the top until a ${B} tile is right above it.`,home:L.ready?`It's right above its home. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The ${B} corner on top also has ${col(L.near[0])} and ${col(L.near[1])}. Its home is <b>glowing</b>, between those 2 centers. Spin the top until it's right above.`}[g.tag]}`
       :L.off?"<b>That turn wasn't in the list.</b> Tap Undo, or tap New plan to carry on from here."
       :!L.held?`<b>The cube moved.</b> Turn it back to how you were holding it, with ${T} on top.`
       :`${prog}${cheer}${L.mode==='ref'?'Yours: ':L.right&&!L.prog?'<b>✓ Right.</b> ':prog?'':'Hold '}${prog?`${T} top, ${B} bottom`:`${T} on top, ${B} on bottom.`}<br>${rule}${L.ready&&!L.prog?` <b class="yes">✓ In place</b>`:''}`;
@@ -1185,7 +1188,8 @@ function start(saved){
     if(L.off&&n===1&&L.flip)$('list').innerHTML='';$('info').innerHTML=n===1&&L.flip&&(L.off||L.half==='back')?'':L.find&&n===3&&L.mode!=='ref'?`${picture('lined',64)}<p>Make a line like this.</p>`:coach?(L.flip?'':`<button id="change">Pick again</button>`):`${L.prog||L.fin||L.demo||L.flip||n===2&&L.slot||n===3&&!L.lined&&L.line?'':`<button id="change">Pick again</button>`}${L.ready&&q&&!L.fin?moveArt(q.m,92):picture(g.tag,54)}<big>${big}</big>${g.times>1&&q?`<span>You're on time ${q.time}</span>`:''}${L.fin?'':`<p>${after}</p>`}`;
     main.textContent=L.demo==='undo'||L.demo==='rewind'?'Undoing…':L.demo?'Stop and undo':L.fin?(L.mode==='ref'?(L.refk<7?'Next: '+S[L.refk+1]:'Start over'):L.mode==='back'?'Practice again':L.mode!=='my'?'Another one':L.next>7?'Done':'Next: '+(L.next===2?Solve.have(L.S).down===4?S[2]:nm(BOTTOM)+' floor':S[L.next])):L.off?'New plan':'Watch, then undo';
     main.disabled=L.demo==='undo'||L.demo==='rewind';nx.disabled=!!L.demo||L.fin&&L.mode!=='back'||L.off;
-    nx.textContent=L.fin&&L.mode==='back'?'New example':L.fin||L.demo?'Show arrows':!L.held?'Turn it back':L.ready?(L.arrow?'Hide arrows':'Show arrows'):L.find&&n===3&&!L.hint&&!L.place?'Show me where':L.place?'Hide help':coach?(L.hint?'Show the move':'Show me where'):'Help me place it'}
+    nx.textContent=L.fin&&L.mode==='back'?'New example':L.fin||L.demo?'Show arrows':!L.held?'Turn it back':L.ready?(L.arrow?'Hide arrows':'Show arrows'):L.find&&n===3&&!L.hint&&!L.place?'Show me where':L.place?'Hide help':coach?(L.hint?'Show the move':'Show me where'):'Help me place it';
+    if(L.popped){main.textContent='Next: line it up';nx.textContent=L.held?'Show arrows':'Turn it back';nx.disabled=L.held;$('list').innerHTML='';$('info').innerHTML=`${picture('popped',92)}<p>It should look like this.</p>`}}
 
   /* ============ THE COURSE: from a scramble to solved, one lesson at a time ============
      It teaches how to find the next piece. It only shows a move when the person asks for it. */
@@ -1204,7 +1208,7 @@ function start(saved){
       hold:row(picture('corner',56),`<p>Put an <b>empty corner</b> in front of you, on the right side, bottom row. It will <b>glow</b>.</p><p>Spin the top until a ${B} tile is <b>right above it</b>.</p>`),
       moves:Solve.use[2]?WAYS[2].moves(T,B).slice(0,3).map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):`<p><b>The handshake</b></p>${chips(Solve.A.corner)}`,after:`${Solve.use[2]?'':`Repeat it until ${B} is on the bottom. `}Then go to the next empty corner.`,watch:`Is ${B} already in the corner, but facing sideways? Do the handshake right there until it's on the bottom.`}),
     (T,B)=>({name:'Bottom row',goal:`Keep the ${B} floor, and make the bottom row match its centers all the way around.`,why:`Your floor is ${B}, but some corners are sitting in each other's spots.`,art:['BBBBBBBBB','111.1....','222.2....'],tip:1,
-      hold:row(picture('kick',56),`<p><b>1. Pop one up.</b> Put a corner that doesn't match in front of you, on the right side. Do part of a handshake:</p>${chips(Solve.A.kick)}`)+row(picture('home',56),`<p><b>2. Line it up.</b> That corner has ${B} and 2 other colors. Put the spot between those 2 centers at the front-right. Spin the top until the corner is <b>right above it</b>.</p>`),
+      hold:row(picture('kick',56),`<p><b>1. Pop one up.</b> Put a corner that doesn't match in front of you, on the right side. Do 1 handshake:</p>${chips(Solve.A.kick)}`)+row(picture('popped',56),`<p><b>Check it.</b> The ${B} tile should now be <b>facing you</b>, in the <b>upper right corner</b> of the top row. Right below it is the empty corner it left in the ${B} floor.</p>`)+row(picture('home',56),`<p><b>2. Line it up.</b> That corner has ${B} and 2 other colors. Put the spot between those 2 centers at the front-right. Spin the top until the corner is <b>right above it</b>.</p>`),
       moves:Solve.use[2]?WAYS[2].moves(T,B).slice(0,3).map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):`<p><b>The handshake</b></p>${chips(Solve.A.corner)}`,after:`${Solve.use[2]?'':`Repeat it until ${B} is on the bottom. `}If another corner pops up, take that one home the same way.`,watch:`Often the last corner only needs the first 3 moves. Once it's in, stop.`}),
     T=>({name:'Second row',goal:`Fill in the 4 edges of the middle row.`,why:`${T} belongs on top. So a top edge with <b>no ${T}</b> on it belongs in the middle row.`,art:['....T....','...111111','...222222'],
       hold:row(picture('lined',56),`<p>Find a top edge with no ${T}. Spin the top until its <b>side</b> color matches the center under it. Hold that side in front of you.</p>`)+`<p>Now look at the color on <b>top</b> of that edge. Is the center with that color on your right or your left?</p>`,
@@ -1305,7 +1309,7 @@ function start(saved){
   $('cases').onclick=e=>{noRing();const t=e.target.closest('button')?.dataset.t;if(t)answer(t)};
   $('info').onclick=e=>{if(e.target.closest('button')){L.tag=L.wrong=null;L.place=false;assess();save()}};
   $('nextmove').onclick=()=>{if(document.body.classList.contains('asking')){if(!L.hint){L.hint=1;showRing();draw();return}L.hint=0;noRing();answer(L.g.tag,true);return}if(L.find&&L.step===3&&!L.hint&&!L.place&&!L.fin){L.hint=1;showRing();draw();return}noRing();if(L.fin){if(L.mode==='back')pick(L.visit.k);return}if(!L.H)return;if(!L.held){goTo(L.H);return}if(L.ready){L.arrow=arrows=!L.arrow;try{localStorage.setItem('cube-arrows',arrows?1:0)}catch(e){}}else L.place=!L.place;draw();follow()};
-  $('watch').onclick=()=>{if(L.demo){L.stop=true;return}
+  $('watch').onclick=()=>{if(L.popped){L.popped=false;L.good='';assess(true);return}if(L.demo){L.stop=true;return}
     if(L.wrong){const t=L.wrong;flush();other(L.step,t);return}
     if(!L.g){exit();courseStart();return}
     if(L.fin&&L.mode==='ref'){other(L.refk%7+1);return}
