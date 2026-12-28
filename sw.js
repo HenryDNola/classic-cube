@@ -1,4 +1,4 @@
-const V='cube-776a78c37a',FILES=['./','index.html','three.min.js','font.css','lexend-latin-400-normal.woff2','lexend-latin-600-normal.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
+const V='cube-6d5f6be3af',FILES=['./','index.html','three.min.js','font.css','lexend-latin-400-normal.woff2','lexend-latin-600-normal.woff2','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('cube-')&&n!==V).map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 // newest page when there is signal, the saved one when there isn't
