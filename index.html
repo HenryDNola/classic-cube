@@ -96,7 +96,7 @@ i.dot{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin:0 .3e
 #scanner{display:none;position:absolute;inset:0;z-index:3;background:var(--bg);flex-direction:column;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;overflow-y:auto}
 .scan #scanner{display:flex}#scanner h2{font-size:26px;line-height:1.1;margin:0;font-weight:600}#scanner p{margin:0;max-width:38ch;min-height:44px}
 #eye{position:static;height:auto;cursor:default;width:min(100%,56vh);aspect-ratio:1;border-radius:18px;background:#17131f;touch-action:none;flex:none}
-#title small{display:block;font-size:13px;line-height:1.2;font-weight:400}
+#ltime{margin-left:10px;font-weight:600;font-variant-numeric:tabular-nums}#title small{display:block;font-size:13px;line-height:1.2;font-weight:400}
 #picks .here{outline:2.5px solid var(--ink);outline-offset:-2.5px}
 #title sup{font-size:.42em;font-weight:600;line-height:1;vertical-align:top;position:relative;top:.1em;margin-left:.18em}
 #net{display:none;margin:8px 0;grid-template-columns:1fr 1fr;gap:6px;width:min(100%,560px)}#net svg{width:100%;display:block}#net path{stroke:#17131f;stroke-width:.028;stroke-linejoin:round}#net path[data-t]{cursor:pointer}#net path.odd{stroke:var(--ink);stroke-dasharray:.05 .03}#net path.sel{stroke:#ff2f9e;stroke-width:.06}
@@ -792,35 +792,39 @@ function start(saved){
   let trail; // see 'your cube's story' in the tutorial part
   function newTrail(on){trail={on,p0:shot(),m:[],marks:{},rounds:[],over:false,mixed:!solved()};if(on)mark()}
   function popMove(){const m=hist.pop();if(m&&(!L||L.mode==='my')){trail.m.pop();const n=trail.m.length;trail.rounds=trail.rounds.filter(q=>q.i<=n);for(const k in trail.marks)if(trail.marks[k]>n)delete trail.marks[k];trail.over=false}return m}
-  let hist=[],racing=false,scrambling=false,ran=0,since=0,best=null;
+  let hist=[],racing=false,scrambling=false,ran=0,since=0,best=null,away=0,fair=false; // racing: this cube is being timed. away: turns made since it was last solved. fair: mixed by Scramble and no tutorial help, so it can be a best time
   try{best=+localStorage.getItem('cube-best')||null}catch(e){}
   const now=()=>ran+(since?performance.now()-since:0);
   const clock=ms=>{const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
   function show(){$('moves').textContent=hist.length;$('time').textContent=clock(now());
     $('undo').disabled=scrambling||!hist.length;$('scramble').disabled=scrambling}
   const shot=()=>pieces.map(p=>[p.pos.toArray(),p.rot.toArray()]);
-  const state=()=>({slot,p:L?.base||shot(),trail,hist,racing,ran:now(),view:root.quaternion.toArray(),learn:L&&{mode:L.mode,mine:L.mine,back:L.back,visit:L.visit,refk:L.refk,tag:L.tag,row:L.row,seen:L.seen,first:chosen?BOTTOM:null}}); // base: the cube as it was before a demo
+  const state=()=>({slot,p:L?.base||shot(),trail,hist,racing,away,fair,ran:now(),view:root.quaternion.toArray(),learn:L&&{mode:L.mode,mine:L.mine,back:L.back,visit:L.visit,refk:L.refk,tag:L.tag,row:L.row,seen:L.seen,first:chosen?BOTTOM:null}}); // base: the cube as it was before a demo
   const KEYS={main:'cube-state',scan:'cube-state-scan'};let slot='main',frozen=false;try{if(localStorage.getItem('cube-active')==='scan'&&localStorage.getItem(KEYS.scan))slot='scan'}catch(e){}if(KEYS[saved?.slot])slot=saved.slot;
   const save=()=>{if(!frozen)try{localStorage.setItem(KEYS[slot],JSON.stringify(state()))}catch(e){}};
   function load(d){d.p.forEach(([a,b],i)=>{pieces[i].pos.fromArray(a);pieces[i].rot.fromArray(b);settle(pieces[i])});
-    hist=d.hist;racing=d.racing;ran=d.ran;root.quaternion.fromArray(d.view)}
+    hist=d.hist;racing=d.racing;ran=d.ran||0;away=d.away??0;fair=d.fair??!!d.racing;if(!solved()){if(!racing)fair=false;racing=true;if(d.away==null)away=99}root.quaternion.fromArray(d.view)}
   function played(a,l,n){ // after each turn the player makes
     n=((n%4)+4)%4; if(!n)return; if(n===3)n=-1;
-    if(racing&&!since)since=performance.now();if(!L&&hist.length>1&&$('say').textContent&&!racing||racing&&!L)$('say').classList.add('gone');
+    const mine=!L||L.mode==='my',done=solved();if(mine){if(!racing&&!done){racing=true;fair=false;ran=0;since=0;away=0}away++;if(racing&&!since&&!done)since=performance.now()}else pause(); // the clock runs for your own cube, in or out of the tutorial
+    if(!L&&hist.length>1)$('say').classList.add('gone');
     {const k=sides();if(k>sides0&&k<6&&!L){sfx('side',k);sweepLight();bump(1)}sides0=k}
     hist.push([a,l,n]);if(!L||L.mode==='my'){trail.m.push([a,l,n]);if(!L)mark()}
-    if(L){show();check();if(L.mode==='my'&&trail.on&&trail.mixed!==false&&solved()){trail.mixed=false;celebrate({note:'You did it, step by step.'})}save();return}
-    if(racing&&solved()){ran=now();since=0;racing=false;const rec=!best||ran<best;
-      if(rec){best=ran;try{localStorage.setItem('cube-best',best)}catch(e){}}
-      say(`Solved in ${clock(ran)} with ${hist.length} moves.${rec?' That is your best time.':''}`);show();celebrate({time:clock(ran),note:`${hist.length} moves.${rec?' That is your best time!':''}`})}
-    else if(!racing||hist.length===1)say(racing?'Timer running. Match every side to finish.':HINT);
+    if(L){show();check()}
+    if(mine&&racing&&done){const real=fair||away>=8,t=now();if(real)win(t);else{racing=false;ran=0;since=0}away=0;show();save();return}
+    if(L){save();return}
+    if(hist.length===1)say(fair?'Timer running. Match every side to finish.':HINT);
     show();save()}
-  function clear(){drag=duo=grab=null;flush();pieces.forEach(settle);hist=[];racing=false;ran=0;since=0}
+  const pause=()=>{if(since){ran=now();since=0}};
+  function win(t){racing=false;ran=t;since=0;if(L)trail.mixed=false;const rec=fair&&(!best||t<best),n=hist.length;if(rec){best=t;try{localStorage.setItem('cube-best',best)}catch(e){}}
+    const moves=`${n} ${n===1?'move':'moves'}`,extra=rec?' That is your best time!':fair&&best?` Your best is ${clock(best)}.`:'';say(`Solved in ${clock(t)} with ${moves}.${extra}`);celebrate({time:clock(t),note:L?'You did it, step by step.':`${moves}.${extra}`})}
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){pause();if(!scrambling)save()}});
+  function clear(){away=0;fair=false;drag=duo=grab=null;flush();pieces.forEach(settle);hist=[];racing=false;ran=0;since=0}
   function scramble(then){endShow();clear();scrambling=true;sides0=0;sfx('mix');say('Scrambling…');show();view=null;spin=0;whirl=calm.matches?null:{q:HOME.clone(),t:performance.now()};if(calm.matches)root.quaternion.copy(HOME);let last=-1;const N=22;
     for(let i=0;i<N;i++){let a;do a=Math.floor(Math.random()*3);while(a===last);last=a;
-      turn(a,Math.random()<.5?1:-1,[1,-1,2][Math.floor(Math.random()*3)],Math.round(58+70*Math.abs(i/(N-1)*2-1)**2.2),i<N-1?null:()=>{sweepLight();bump(1.2);scrambling=false;racing=true;newTrail(true);sfx('ready');say('Ready. The timer starts on your first turn.');show();save();then?.()})}}
+      turn(a,Math.random()<.5?1:-1,[1,-1,2][Math.floor(Math.random()*3)],Math.round(58+70*Math.abs(i/(N-1)*2-1)**2.2),i<N-1?null:()=>{sweepLight();bump(1.2);scrambling=false;racing=true;fair=true;newTrail(true);sfx('ready');say('Ready. The timer starts on your first turn.');show();save();then?.()})}}
   function reset(){endShow();clear();for(const p of pieces){p.pos.copy(p.home);p.rot.identity();settle(p)}root.quaternion.copy(HOME);newTrail(false);say(HINT);show();save()}
-  function undo(){if(W)endShow();if(locked())return;$('cheer').className='';flush();const m=popMove();if(!m)return;sfx('undo');turn(m[0],m[1],-m[2],skin.turnMs,()=>{show();if(L)check(true);save()});show()}
+  function undo(){if(W)endShow();if(locked())return;$('cheer').className='';flush();const m=popMove();if(!m)return;sfx('undo');turn(m[0],m[1],-m[2],skin.turnMs,()=>{if(!L||L.mode==='my'){away=Math.max(0,away-1);if(solved()&&racing){racing=false;ran=0;since=0;away=0}}show();if(L)check(true);save()});show()}
   $('scramble').onclick=()=>askScramble();$('undo').onclick=undo;
 
   /* ---------- touch and mouse ---------- */
@@ -1058,7 +1062,7 @@ function start(saved){
   /* ---------- lessons ---------- */
   const putBack=a=>a.forEach(([p,q],i)=>{pieces[i].pos.fromArray(p);pieces[i].rot.fromArray(q);settle(pieces[i])});
   const turned=(H,k)=>{for(;k-->0;)H=grip(H[1],H[0]);return H};
-  function open(d){endShow();if(whirl){whirl=null;root.quaternion.copy(HOME)}flush();racing=false;ran=0;since=0;say(HINT);first(d?.first);
+  function open(d){endShow();if(whirl){whirl=null;root.quaternion.copy(HOME)}flush();fair=false;if(!racing&&!solved()){racing=true;ran=0;away=99}say(HINT);first(d?.first);
     L={mode:d?.mode||'my',mine:d?.mine||null,arrow:false,seq:[],prog:0,seen:d?.seen||[],back:d?.back||null,visit:d?.visit,refk:d?.refk,tag:null};
     if(!d&&(!trail.on||trail.over&&!solved())){newTrail(true)}document.body.classList.add('learn');
     document.body.classList.toggle('ask',!chosen||askFirst);
@@ -1121,7 +1125,7 @@ function start(saved){
   function draw(){
     const q=L.seq[L.prog],S=STEPS(),n=L.step,g=L.g,T=col(TOP),B=col(BOTTOM);
     const ask=!L.demo&&!L.fin&&!L.off&&(L.mode==='ref'?!L.tag:g&&!L.tag),qk=L.mode==='ref'?L.refk:n;document.body.classList.toggle('asking',!!ask);
-    const at=L.mode==='ref'?L.refk:n;$('title').innerHTML=at>7?'Solved':`<small>Step ${at===1?L.flip||L.fin?3:2:at===2?L.row||L.fin?5:4:at+3} of 10</small>${at===1&&!L.flip&&!L.fin&&L.mode!=='ref'?'Lily':at===2&&!L.row&&!L.fin?esc(nm(BOTTOM))+' floor':esc(S[at])}`; // always says where you are
+    const at=L.mode==='ref'?L.refk:n;$('title').innerHTML=at>7?'Solved':`<small>Step ${at===1?L.flip||L.fin?3:2:at===2?L.row||L.fin?5:4:at+3} of 10${L.mode==='my'?`<span id="ltime">${clock(now())}</span>`:''}</small>${at===1&&!L.flip&&!L.fin&&L.mode!=='ref'?'Lily':at===2&&!L.row&&!L.fin?esc(nm(BOTTOM))+' floor':esc(S[at])}`; // always says where you are
     $('picks').innerHTML=`<button data-k="first"><i class="dot" style="background:${esc(skin.colors[BOTTOM])}"></i> ${esc(nm(BOTTOM))} first</button><button data-k="scan">Scan</button><button data-k="my" aria-pressed="${L.mode==='my'}">${L.mode==='my'?'My cube':'Back to my cube'}</button><button data-k="ref" aria-pressed="${L.mode==='ref'}">Different cube</button>`+S.slice(1).map((t,i)=>{const k=i+1,on=L.mode===k||L.mode==='back'&&L.visit.k===k||L.mode==='ref'&&L.refk===k,own=trail.marks[k]!=null&&L.mode!=='ref',here=L.mode==='my'&&n===k;
       const rs=k>1&&own&&(on||L.mode==='my'&&L.step===k)?trail.rounds.map((q,j)=>[q,j]).filter(([q])=>q.k===k):[];
       return`<button data-k="${k}" class="${here?'here':''}" ${here?'aria-current="step"':''} aria-pressed="${on}"${own?` aria-label="${k>2?k+3:k===1?'2 and 3':'4 and 5'}. ${esc(t)}, go back to this step on your cube"`:''}>${own?'↺ ':''}${k===1?'2-3. Lily, '+esc(t):k===2?'4-5. Floor, '+esc(t).toLowerCase():k+3+'. '+esc(t)}</button>`+(rs.length>1?rs.map(([q,j],x)=>`<button class="round" data-k="${k}" data-r="${j}" aria-pressed="${on&&L.visit?.n===j}" aria-label="Round ${x+1}">${x+1}</button>`).join(''):'')}).join('');glowFront();
@@ -1190,7 +1194,7 @@ function start(saved){
   function lessonCard(n){const l=LESSON[n](col(TOP),col(BOTTOM));card(`<small>Step ${n} of 10</small><h2>${l.name}</h2>${lessonText(n)}`,[["I'm ready",()=>{},1]])}
   function teach(){if(!L||L.mode!=='my'||L.demo||L.fin||document.body.classList.contains('ask'))return;const n=lesNow();if(!n||L.seen.includes(n))return;L.seen.push(n);save();lessonCard(n)}
   function courseStart(){const busy=hist.length>0&&!solved();
-    const go=()=>{if(L)exit();scramble(()=>{racing=false;askFirst=true;open();askFirst=false})};
+    const go=()=>{if(L)exit();scramble(()=>{askFirst=true;open();askFirst=false})};
     card(`<small>Tutorial</small><h2>From scrambled to solved</h2>${iso(['12BT.21B.','B1T.1.2T1','2.B12TT1.'].map(s=>s.replace(/\./g,'1')),'min(26vh,210px)')}<p>10 steps, one at a time. Each one starts with <b>the goal</b>. Then you learn <b>how to hold the cube</b>, and then <b>the moves</b>.</p><p>Stuck? <b>Show me where</b> puts a ring around a piece. You can also watch the moves, and I'll undo them so you can try.</p>`,
       [['Scramble a cube for me',()=>busy?sure('Scramble this cube?',lose(),'Scramble',go):go(),1],...(solved()?[]:[['Use the cube I have open',()=>{askFirst=true;open();askFirst=false}]]),['Not now',()=>{}]])}
   let askFirst=false;
@@ -1367,7 +1371,7 @@ function start(saved){
         if(got.some(v=>!v)||at.toArray().filter(v=>v).length!==want.length)continue;
         const base=v=>{const x=v[0].clone(),y=(v[1]||AX.find(w=>Math.abs(w.dot(x))<.5)).clone();return new THREE.Matrix4().makeBasis(x,y,x.clone().cross(y))};
         const m=base(got).multiply(base(want.map(w=>w[1])).transpose());m.elements.forEach((v,i)=>m.elements[i]=Math.round(v));p.pos.copy(at);p.rot.setFromRotationMatrix(m);break}}
-    pieces.forEach(settle);hist=[];racing=false;ran=0;since=0;newTrail(true);open();save();drawSwap()}
+    pieces.forEach(settle);hist=[];racing=!solved();ran=0;since=0;away=99;newTrail(true);open();save();drawSwap()}
   const at=k=>document.body.classList.contains('s-'+k);
   const retry=()=>{$('sback').textContent='Cancel';if(C.stream)camera();else{stage('look');blank();tell(LOOK[C.looks.length]);buttons(C.live||APP?'Start camera':'',true)}};
   $('sback').onclick=()=>{if(at('look')&&C.fit){C.fit=null;C.warned=false;retry()}else if(at('one')){$('memo').innerHTML='';C.looks=[];C.fix=[];$('sback').textContent='Cancel';if(C.stream)camera();else{stage('look');blank();tell(LOOK[0]);buttons(C.live?'Start camera':'',true)}}
@@ -1921,7 +1925,7 @@ function start(saved){
     Logo.tick(performance.now());
     glideTick();pullTick(Math.min(60,t-lastFrame));body(Math.min(.05,(t-lastFrame)/1000));if(sheenT!=null){const k=(performance.now()-sheenT)/950;sheen.value=k>=1?-99:-4.6+9.4*k*k*(3-2*k);if(k>=1)sheenT=null;dirty=true}if(beat)dirty=true;
     if(spin>0){look(.11*spin,0);spin-=.012}
-    if(since){const s=Math.floor(now()/1000);if(s!==sec){sec=s;$('time').textContent=clock(now())}}
+    if(since){const s=Math.floor(now()/1000);if(s!==sec){sec=s;$('time').textContent=clock(now());const q=$('ltime');if(q)q.textContent=clock(now())}}
     if(view){const k=calm.matches?1:Math.min(1,(performance.now()-view.t)/650),e=k*k*(3-2*k);root.quaternion.slerpQuaternions(view.a,view.b,e);dirty=true;if(k>=1){const v=view;view=null;v.done?.()}}
     if(arrow.visible&&arrow.userData.sweep){sweepTick();dirty=true}
     if(arrow.visible&&!calm.matches){const w=Math.sin(performance.now()/230);arrow.children[0].position.x=arrow.userData.round?0:w*.13;arrow.children[0].rotation.z=arrow.userData.round&&!arrow.userData.sweep?-w*.16:0;
