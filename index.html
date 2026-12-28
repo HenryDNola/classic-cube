@@ -90,7 +90,7 @@ i.dot{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin:0 .3e
 .ask #ask{display:grid}#ask h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:600}#ask p{margin:0 auto 22px;max-width:34ch}
 #colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(86vw,340px);margin:auto}#colors button{background:var(--deck);font-size:17px;min-height:66px;line-height:1.25}#ask #colors small{display:block;font-size:13px;font-weight:400}
 </style>
-<div id="ask"><small>Step 1 of 10</small><h2>Pick a center</h2><p>Centers never move, so they tell you which color each side will be. Pick the color you want to solve first. Every color has an <b>opposite</b> on the other side of the cube, and you'll need it in the next step.</p><div id="colors"></div></div>
+<div id="ask"><small>Step 1 of 10</small><h2>Pick a center</h2><p>This is the center you'll start with. You'll build your lily around it, and it stays on top the whole way. The petals are always the color on the <b>opposite</b> side.</p><div id="colors"></div></div>
 <div id="lesson" role="dialog" aria-modal="true" aria-label="Lesson"></div>
 <style>
 #scanner{display:none;position:absolute;inset:0;z-index:3;background:var(--bg);flex-direction:column;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;overflow-y:auto}
@@ -1083,7 +1083,8 @@ function start(saved){
   function pick(mode){stopDemo(true);flush();L.back=null;
     if(mode==='my'){home();L.mode='my';begin();topUp()}
     else{L.mine??={p:shot(),h:hist};practice(mode)}show();save()}
-  function choose(s){first(s);try{localStorage.setItem('cube-first',s)}catch(e){}
+  function choose(center){const s=OPP[center];first(s); // the person picks the center of the lily, which is the top; what gets solved first is the color across from it
+    try{localStorage.setItem('cube-first',s)}catch(e){}
     document.body.classList.remove('ask');stopDemo(true);flush();L.back=null;if(L.mode==='back'||L.mode==='ref'){home();L.mode='my'}{const h=L.mine;if(h){const c=shot();putBack(h.p||h);remark();putBack(c)}else remark()}if(L.mode==='my'){begin();topUp()}else practice(L.mode);show();save()}
   const topDir=o=>V(...center(o,TOP).toArray());
   function other(k,tag){if(tag==='lone')k=6; // reference for a cube in your hands: the cube on screen becomes the scenario you pick, held correctly
@@ -1137,7 +1138,7 @@ function start(saved){
     const q=L.seq[L.prog],S=STEPS(),n=L.step,g=L.g,T=col(TOP),B=col(BOTTOM);
     const ask=!L.demo&&!L.fin&&!L.off&&(L.mode==='ref'?!L.tag:g&&!L.tag),qk=L.mode==='ref'?L.refk:n;document.body.classList.toggle('asking',!!ask);
     const at=L.mode==='ref'?L.refk:n;$('title').innerHTML=at>7?'Solved':`<small>Step ${at===1?L.flip||L.fin?3:2:at===2?L.row||L.fin?5:4:at+3} of 10${L.mode==='my'?`<span id="ltime">${clock(now())}</span>`:''}</small>${at===1&&!L.flip&&!L.fin&&L.mode!=='ref'?'Lily':at===2&&!L.row&&!L.fin?esc(nm(BOTTOM))+' floor':esc(S[at])}`; // always says where you are
-    $('picks').innerHTML=`<button data-k="first"><i class="dot" style="background:${esc(skin.colors[BOTTOM])}"></i> ${esc(nm(BOTTOM))} first</button><button data-k="scan">Scan</button><button data-k="my" aria-pressed="${L.mode==='my'}">${L.mode==='my'?'My cube':'Back to my cube'}</button><button data-k="ref" aria-pressed="${L.mode==='ref'}">Different cube</button>`+S.slice(1).map((t,i)=>{const k=i+1,on=L.mode===k||L.mode==='back'&&L.visit.k===k||L.mode==='ref'&&L.refk===k,own=trail.marks[k]!=null&&L.mode!=='ref',here=L.mode==='my'&&n===k;
+    $('picks').innerHTML=`<button data-k="first"><i class="dot" style="background:${esc(skin.colors[TOP])}"></i> ${esc(nm(TOP))} center</button><button data-k="scan">Scan</button><button data-k="my" aria-pressed="${L.mode==='my'}">${L.mode==='my'?'My cube':'Back to my cube'}</button><button data-k="ref" aria-pressed="${L.mode==='ref'}">Different cube</button>`+S.slice(1).map((t,i)=>{const k=i+1,on=L.mode===k||L.mode==='back'&&L.visit.k===k||L.mode==='ref'&&L.refk===k,own=trail.marks[k]!=null&&L.mode!=='ref',here=L.mode==='my'&&n===k;
       const rs=k>1&&own&&(on||L.mode==='my'&&L.step===k)?trail.rounds.map((q,j)=>[q,j]).filter(([q])=>q.k===k):[];
       return`<button data-k="${k}" class="${here?'here':''}" ${here?'aria-current="step"':''} aria-pressed="${on}"${own?` aria-label="${k>2?k+3:k===1?'2 and 3':'4 and 5'}. ${esc(t)}, go back to this step on your cube"`:''}>${own?'↺ ':''}${k===1?'2-3. Lily, '+esc(t):k===2?'4-5. Floor, '+esc(t).toLowerCase():k+3+'. '+esc(t)}</button>`+(rs.length>1?rs.map(([q,j],x)=>`<button class="round" data-k="${k}" data-r="${j}" aria-pressed="${on&&L.visit?.n===j}" aria-label="Round ${x+1}">${x+1}</button>`).join(''):'')}).join('');glowFront();
     const main=$('watch'),nx=$('nextmove');main.disabled=nx.disabled=false;$('undo2').disabled=!!L.demo||!hist.length;$('again').disabled=!!L.demo||!L.back||hist.length<=L.back.h;nx.setAttribute('aria-pressed',!!L.arrow);
@@ -1171,7 +1172,7 @@ function start(saved){
   const kinds=(k,T,B,own)=>casesOf(k).filter(t=>t!=='down').map(t=>{const[r,n]=ruleOf(t)(T,B);return row(picture(t,56),`<p>${r}</p>${own?own(t):`<p><b>${n}</b></p>`}`)}).join('');
   const LESSON=[
     ()=>null,()=>null,
-    (T,B)=>({name:'Make a lily',goal:`Put 4 ${B} tiles around the ${T} center, like petals on a flower.`,why:`${T} is straight across from ${B}. Next, each petal flips over to the ${B} side, and that makes your cross.`,art:['.B.BTB.B.','....1....','....2....'],
+    (T,B)=>({name:'Make a lily',goal:`Put 4 ${B} tiles around the ${T} center, like petals on a flower.`,why:`You picked the ${T} center. ${B} is on the opposite side of the cube, so ${B} makes the petals. Next, each petal flips straight across to its own side, and that makes your cross.`,art:['.B.BTB.B.','....1....','....2....'],
       hold:`<p>${T} on top. Find a ${B} tile on an <b>edge</b> (a piece with 2 colors), and turn the cube until it's in front of you. It will look like one of these.</p><p>The <b>white outline</b> is where it lands. If there's already ${B} there, spin the top first.</p>`,
       moves:kinds(1,T,B,t=>chips(MOVES[t])).replace(/<p>Hold it so .*?<\/p>/g,''),after:`Do that 4 times.`}),
     (T,B)=>({name:nm(BOTTOM)+' cross',goal:`Move the 4 petals down to the ${B} side. Every arm of the cross matches its center.`,art:['.B.BBB.B.','.1..1....','.2..2....'],tip:1,
@@ -1275,7 +1276,7 @@ function start(saved){
   $('picks').onclick=e=>{const d=e.target.closest('button')?.dataset||{},k=d.k;if(!k)return;if(k==='scan'){askScan();return}
     if(k==='ref'||L.mode==='ref'&&+k){stopDemo(true);flush();other(k==='ref'?(L.refk||(L.step>7?1:L.step)):+k);return}
     if(+k&&trail.marks[k]!=null)visit(+k,d.r==null?null:+d.r);else if(k==='first'){stopDemo(true);document.body.classList.add('ask')}else if(k)pick(k==='my'?k:+k)};
-  $('colors').innerHTML=Object.keys(SIDES).map(s=>`<button data-s="${s}"><i class="dot" style="background:${esc(skin.colors[s])}"></i> ${esc(nm(s))}<small>opposite ${esc(nm(OPP[s]))}</small></button>`).join('');
+  $('colors').innerHTML=Object.keys(SIDES).map(s=>`<button data-s="${s}"><i class="dot" style="background:${esc(skin.colors[s])}"></i> ${esc(nm(s))}<small>${esc(nm(OPP[s]))} petals</small></button>`).join('');
   $('colors').onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(s)choose(s)};
   const answer=(t,told)=>{L.wrong=null;L.good=L.note='';L.right=!told;if(L.mode==='ref'){other(L.refk,t);return}
     if(!L.tags.includes(t)){sfx('wrong');L.wrong=t;draw();return}if(!told)sfx('right');L.tag=t;assess();save()};
