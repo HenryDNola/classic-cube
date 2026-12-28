@@ -81,13 +81,16 @@ i.dot{display:inline-block;width:.8em;height:.8em;border-radius:3px;margin:0 .3e
 <style>
 #lesson{display:none;position:absolute;inset:0;z-index:4;background:var(--bg);overflow-y:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 22px calc(18px + env(safe-area-inset-bottom,0px))}.lesson #lesson{display:grid}#lesson>div{margin:auto;width:min(100%,430px);display:flex;flex-direction:column;min-height:100%}#lesson small,#ask small{font-size:14px}#lesson h2{font-size:29px;line-height:1.1;margin:0 0 10px;font-weight:600}#lesson svg{align-self:center;margin:2px 0 8px}
 #lesson p,#lesson li{font-size:16px;line-height:1.4}#lesson p{margin:0 0 10px}#lesson ol,#rbody details ol{margin:0 0 10px;padding-left:1.35em}#lesson li{margin:0 0 8px}#lesson nav{display:flex;flex-direction:column;gap:8px;margin:auto 0 0;width:100%;max-width:none;padding-top:8px}#lesson nav button{background:var(--deck);width:100%}#lesson nav .main{background:var(--ink)}.watch{background:var(--deck);border-radius:14px;padding:10px 14px}
+#lesson h3,#rbody details h3{display:flex;align-items:center;gap:9px;font-size:20px;font-weight:600;margin:14px 0 8px}#lesson h3 i,#rbody details h3 i{width:28px;height:28px;border-radius:9px;background:var(--ink);color:var(--bg);font-style:normal;font-size:16px;display:grid;place-content:center}#lesson .how,#rbody .how{display:flex;gap:12px;align-items:flex-start;background:var(--deck);border-radius:14px;padding:10px 12px;margin:0 0 8px}#rbody .how{padding:0}.how>div{flex:1;min-width:0}.how svg{flex:none;align-self:flex-start!important}#lesson .how p:last-child,.how p:last-child{margin-bottom:0!important}#lesson .cap{text-align:center;font-size:14px;margin:-4px 0 8px}
+#lesson .mv,#rbody details .mv{list-style:none;display:flex;flex-wrap:wrap;gap:6px;padding:0;margin:0 0 10px}#lesson .mv li,#rbody details .mv li{display:flex;gap:6px;align-items:center;margin:0;padding:5px 10px 5px 6px;border:1.5px solid var(--ink);border-radius:10px;font-size:15px;font-weight:600;line-height:1.3}.mv i{font-style:normal;font-size:12px;min-width:18px;height:18px;border-radius:6px;background:var(--ink);color:var(--bg);display:grid;place-content:center}.how .mv:last-child{margin-bottom:0!important}
+#lesson nav{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));background:var(--bg);padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))!important;margin-bottom:calc(-18px - env(safe-area-inset-bottom,0px))!important}
 #rbody details{background:var(--deck);border-radius:16px;padding:0 14px;margin:0 0 10px}#rbody summary{min-height:48px;display:list-item;padding:12px 0;font-weight:600;font-size:18px;cursor:pointer}#rbody details ol{font-weight:400;line-height:1.4;font-size:15px}#rbody details li{margin-bottom:6px}#rbody .watch{padding:0 0 12px;margin:0}#rbody .part{font-size:20px;margin:20px 0 6px}#rbody .way details{padding:0;margin:0 0 6px}#rbody .way summary{font-size:15px}#rbody .way ol{font-weight:600}#rbody .way .main{background:var(--ink);color:var(--bg);padding:0 18px;width:100%}#rbody .way>div{width:100%}
 .dots{display:inline-flex;gap:4px;margin-right:8px;vertical-align:-.1em}.dots i{width:15px;height:15px;border-radius:5px;border:1.5px solid var(--ink);background:#0003}.good{color:inherit}
 #ask{display:none;position:absolute;inset:0;z-index:2;background:var(--bg);place-content:center;padding:24px;text-align:center}
 .ask #ask{display:grid}#ask h2{font-size:28px;line-height:1.1;margin:0 0 8px;font-weight:600}#ask p{margin:0 auto 22px;max-width:34ch}
-#colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(86vw,340px);margin:auto}#colors button{background:var(--deck);font-size:17px;min-height:58px}
+#colors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:min(86vw,340px);margin:auto}#colors button{background:var(--deck);font-size:17px;min-height:66px;line-height:1.25}#ask #colors small{display:block;font-size:13px;font-weight:400}
 </style>
-<div id="ask"><small>Step 1 of 9</small><h2>Pick a center</h2><p>Centers never move, so each one tells you what color its side will be. The color you pick becomes the <b>floor</b>. The color across from it goes on top.</p><div id="colors"></div></div>
+<div id="ask"><small>Step 1 of 10</small><h2>Pick a center</h2><p>Centers never move, so they tell you which color each side will be. Pick the color you want to solve first. Every color has an <b>opposite</b> on the other side of the cube, and you'll need it in the next step.</p><div id="colors"></div></div>
 <div id="lesson" role="dialog" aria-modal="true" aria-label="Lesson"></div>
 <style>
 #scanner{display:none;position:absolute;inset:0;z-index:3;background:var(--bg);flex-direction:column;align-items:center;gap:12px;padding:calc(18px + env(safe-area-inset-top,0px)) 20px calc(16px + env(safe-area-inset-bottom,0px));text-align:center;overflow-y:auto}
@@ -207,7 +210,7 @@ const Solve=(()=>{
   const mv=(s,m)=>go(s,perm(...raw(m))),all=(s,ms,n=1)=>{while(n-->0)for(const m of ms)s=mv(s,m);return s};
   const face=(s,k)=>{for(;k-->0;)s=go(s,perm(1,null,-1));return s}; // turn the whole cube so the right side comes to the front
   const at=(s,x,y,z,f)=>s[id[key([x,y,z],...FACE[f])]],mid=(s,f)=>{const p=[0,0,0],[a,d]=FACE[f];p[a]=d;return at(s,...p,f)};
-  const A={cross:"F R U R' U' F'",fish:"R U R' U R U2 R'",lights:"R' F R' B2 R F' R' B2 R2",last:"R U' R U R U R U' R' U' R2",corner:"R U R' U'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'"};
+  const A={cross:"F R U R' U' F'",fish:"R U R' U R U2 R'",lights:"R' F R' B2 R F' R' B2 R2",last:"R U' R U R U R U' R' U' R2",corner:"R U R' U'",kick:"R U R'",right:"U R U' R' U' F' U F",left:"U' L' U L U F U' F'"};
   Object.assign(A,{topFix:"F U' R",lowFix:"F' U' R",dropR:"R U R'",dropF:"F' U' F",dropU:"R U2 R' U' R U R'",right2:"U R U' R' F R' F' R",left2:"U' L' U L F' L F L'",ell:"F U R U' R' F'",tee:"R U R' U' R' F R2 U' R' U' R U R' F'",why:"F R U' R' U' R U R' F' R U R' U' R' F R F'",last2:"R2 U R U R' U' R' U' R' U R'"});
   for(const k in A)A[k]=A[k].split(' ');
   const use={},FISH={'f fish':"R U R' U R U2 R'",'f back fish':"R U2 R' U' R U' R'",'f h':"R U R' U R U' R' U R U2 R'",'f pi':"R U2 R2 U' R2 U' R2 U2 R",'f u':"R2 D R' U2 R D' R' U2 R'",'f t':"L F R' F' L' F R F'",'f bow':"F R' F' L F R F' L'"};for(const k in FISH)FISH[k]=FISH[k].split(' ');
@@ -228,6 +231,9 @@ const Solve=(()=>{
   const up=(s,x,z)=>at(s,x,1,z,'U')===mid(s,'U'),count=(s,f)=>[0,1,2,3].filter(k=>f(face(s,k))).length;
   const lights=s=>at(s,-1,1,-1,'B')===at(s,1,1,-1,'B'),wall=s=>[-1,0,1].every(x=>at(s,x,1,-1,'B')===mid(s,'B'));
   const g=(tag,alg,times=1)=>({tag,alg,times});
+  // the first row is done in two goes. mem.row: the floor has been all one color, so now corners go to their own homes
+  const mem={row:0},down=s=>at(s,1,-1,1,'D')===mid(s,'D'),right=s=>down(s)&&at(s,1,-1,1,'F')===mid(s,'F')&&at(s,1,-1,1,'R')===mid(s,'R'),topB=s=>['U','F','R'].some(f=>at(s,1,1,1,f)===mid(s,'D'));
+  const phase=(s,fresh)=>{const n=count(s,down);return mem.row=step(s)===2&&(n===4||!fresh&&mem.row&&n===3&&count(s,topB))?1:0};
   function match(s,n=step(s),want){const W=t=>!want||want===t;
     const D=mid(s,'D'),U=mid(s,'U'),F=mid(s,'F'),R=mid(s,'R'),L=mid(s,'L');
     if(n===1){const petal=(x,z)=>at(s,x,1,z,'U')===D,home=h=>at(h,0,-1,1,'D')===D&&at(h,0,-1,1,'F')===mid(h,'F');
@@ -237,9 +243,13 @@ const Solve=(()=>{
       if(W('low under')&&at(s,0,-1,1,'D')===D&&!home(s)&&!petal(0,1))return g('low under',['F2']);
       if(W('low front')&&at(s,0,-1,1,'F')===D&&!petal(0,1))return g('low front',A.lowFix);
       return W('top front')&&at(s,0,1,1,'F')===D?g('top front',A.topFix):null}
-    if(n===2){const c=['U','F','R'].map(f=>at(s,1,1,1,f)),good=x=>at(x,1,-1,1,'D')===D&&at(x,1,-1,1,'F')===F&&at(x,1,-1,1,'R')===R;
-      if([D,F,R].every(x=>c.includes(x))&&use[2]){for(const a of[A.dropR,A.dropF,A.dropU])if(good(all(s,a)))return g('corner',a)}else if([D,F,R].every(x=>c.includes(x)))for(let t=1;t<6;t++)if(good(all(s,A.corner,t)))return g('corner',A.corner,t);
-      return !count(s,h=>['U','F','R'].some(f=>at(h,1,1,1,f)===D))&&!good(s)?g('pop corner',A.corner):null}
+    if(n===2){const c=['U','F','R'].map(f=>at(s,1,1,1,f)),d=['D','F','R'].map(f=>at(s,1,-1,1,f)),fits=mem.row?right:down;
+      if(mem.row&&!count(s,topB))return right(s)?null:g('kick',A.kick);
+      if(mem.row?![D,F,R].every(x=>c.includes(x)):down(s)||!c.includes(D)&&!d.includes(D))return null;
+      const tag=mem.row?'home':c.includes(D)?'corner':'sideways';
+      if(use[2]&&tag!=='sideways')for(const a of[A.dropR,A.dropF,A.dropU])if(fits(all(s,a)))return g(tag,a);
+      for(let t=1;t<6;t++)if(fits(all(s,A.corner,t)))return g(tag,A.corner,t);
+      return null}
     if(n===3){const f=at(s,0,1,1,'F'),u=at(s,0,1,1,'U');
       if(f===F&&u===R)return g('go right',use[3]?A.right2:A.right);if(f===F&&u===L)return g('go left',use[3]?A.left2:A.left);
       return count(s,h=>at(h,0,1,1,'F')===U||at(h,0,1,1,'U')===U)===4&&!(at(s,1,0,1,'F')===F&&at(s,1,0,1,'R')===R)?g('pop edge',A.right):null}
@@ -262,12 +272,18 @@ const Solve=(()=>{
         const cost=Math.max(0,ORDER.indexOf(m.tag))*10+(j?2:0)+(k?1:0);if(!hint||cost<hint.cost)hint={cost,k,spin:turns(j),g:m}}}
     let now=match(s,n,want);if(now&&want&&now.tag!==want)now=null;
     return{step:n,now,hint,tags:[...tags]}}
+  // the floor: at the corner that is front-right, how far to spin the top, and what to do then
+  const here=s=>{for(const j of[0,1,3,2]){const m=match(all(s,turns(j)),2);if(m)return{k:0,spin:turns(j),g:m}}return null};
+  const slot=s=>{let b=null;for(let k=0;k<4;k++){const h=here(face(s,k));if(!h)continue;const c=h.g.times*4+h.spin.length+(k?.5:0);if(!b||c<b.c)b={c,k}}return b&&b.k};
   const r=n=>Math.floor(Math.random()*n);
   function practice(n,tag){ // moves that mess up a solved cube only from this step onward: list of [side to hold in front 0-3, moves]
     const o=[],add=(alg,t=1)=>{for(const k=r(4);t--;)o.push([k,alg])},some=(t,f)=>{while(t--)f()};
     if(tag==='down'){some(5,()=>{add(turns(r(4)));add(A.corner,1+r(5))});for(let k=0;k<4;k++)o.push([1,['F2']]);add(turns(r(4)));return o}
     if(n===1)some(24,()=>add(['RLUDFB'[r(6)]+['','2',"'"][r(3)]]));
-    if(n===2)some(9,()=>{add(turns(r(4)));add(A.corner,1+r(5))});
+    if(n===2){some(9,()=>{add(turns(r(4)));add(A.corner,1+r(5))});if(tag==='kick'||tag==='home'){ // finish the floor any old way, so only the bottom row is left
+      let s=T.map(t=>'abc'[t.a]+(t.d>0?'+':'-'));for(const[k,ms]of o)s=all(face(s,k),ms);mem.row=0;
+      for(let i=0;i<9&&count(s,down)<4;i++){const k=slot(s),h=here(s=face(s,k)),ms=[...h.spin,...Array(h.g.times).fill(h.g.alg).flat()];s=all(s,ms);o.push([k,ms])}
+      if(tag==='home'){let k=0;while(k<3&&right(face(s,k)))k++;o.push([k,A.kick])}mem.row=1}else if(tag)mem.row=0}
     if(n===3)some(7,()=>{add(turns(r(4)));add(r(2)?A.right:A.left)});
     if(n>2&&n<5)some(1+r(3),()=>add(A.cross));
     if(n>2&&n<6)some(1+r(3),()=>add(A.fish));
@@ -275,9 +291,9 @@ const Solve=(()=>{
     if(n>3)some(1+r(2),()=>add(A.last));
     return o}
   const have=s=>{const D=mid(s,'D');return{petals:count(s,h=>at(h,0,1,1,'U')===D),homes:count(s,h=>at(h,0,-1,1,'D')===D&&at(h,0,-1,1,'F')===mid(h,'F')),under:count(s,h=>at(h,0,-1,1,'D')===D&&at(h,0,-1,1,'F')!==mid(h,'F')),
-    corners:count(s,h=>at(h,1,-1,1,'D')===D&&at(h,1,-1,1,'F')===mid(h,'F')&&at(h,1,-1,1,'R')===mid(h,'R')),mids:count(s,h=>at(h,1,0,1,'F')===mid(h,'F')&&at(h,1,0,1,'R')===mid(h,'R'))}};
+    corners:count(s,h=>at(h,1,-1,1,'D')===D&&at(h,1,-1,1,'F')===mid(h,'F')&&at(h,1,-1,1,'R')===mid(h,'R')),down:count(s,down),mids:count(s,h=>at(h,1,0,1,'F')===mid(h,'F')&&at(h,1,0,1,'R')===mid(h,'R'))}};
   const word=m=>({R:'Right',L:'Left',U:'Top',D:'Bottom',F:'Front',B:'Back'})[m[0]]+' '+(m==='U2'?'LEFT TWICE':m[1]==='2'?'TWICE':({R:['UP','DOWN'],L:['DOWN','UP'],U:['LEFT','RIGHT'],D:['RIGHT','LEFT'],F:['CLOCKWISE','COUNTERCLOCKWISE'],B:['CLOCKWISE','COUNTERCLOCKWISE']})[m[0]][m[1]?1:0]);
-  return{T,id,key,go,perm,raw,all,face,step,match,look,practice,word,mid,A,use,FISH,FACE,have}
+  return{T,id,key,go,perm,raw,all,face,step,match,look,practice,word,mid,A,use,FISH,FACE,have,here,slot,mem,phase}
 })();
 /* ============ CUBE SCANNER: reads tile colors from two pictures, each showing 3 sides ============ */
 const Scan=(()=>{
@@ -728,7 +744,7 @@ function start(saved){
   function show(){$('moves').textContent=hist.length;$('time').textContent=clock(now());
     $('undo').disabled=scrambling||!hist.length;$('scramble').disabled=scrambling}
   const shot=()=>pieces.map(p=>[p.pos.toArray(),p.rot.toArray()]);
-  const state=()=>({slot,p:L?.base||shot(),trail,hist,racing,ran:now(),view:root.quaternion.toArray(),learn:L&&{mode:L.mode,mine:L.mine,back:L.back,visit:L.visit,refk:L.refk,tag:L.tag,seen:L.seen,first:chosen?BOTTOM:null}}); // base: the cube as it was before a demo
+  const state=()=>({slot,p:L?.base||shot(),trail,hist,racing,ran:now(),view:root.quaternion.toArray(),learn:L&&{mode:L.mode,mine:L.mine,back:L.back,visit:L.visit,refk:L.refk,tag:L.tag,row:L.row,seen:L.seen,first:chosen?BOTTOM:null}}); // base: the cube as it was before a demo
   const KEYS={main:'cube-state',scan:'cube-state-scan'};let slot='main',frozen=false;try{if(localStorage.getItem('cube-active')==='scan'&&localStorage.getItem(KEYS.scan))slot='scan'}catch(e){}if(KEYS[saved?.slot])slot=saved.slot;
   const save=()=>{if(!frozen)try{localStorage.setItem(KEYS[slot],JSON.stringify(state()))}catch(e){}};
   function load(d){d.p.forEach(([a,b],i)=>{pieces[i].pos.fromArray(a);pieces[i].rot.fromArray(b);settle(pieces[i])});
@@ -821,20 +837,22 @@ function start(saved){
   try{first(localStorage.getItem('cube-first'))}catch(e){}
   const nm=s=>skin.names[s],esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt()+';');
   const col=s=>`<i class="dot" style="background:${esc(skin.colors[s])}"></i><b>${esc(nm(s))}</b>`;
-  const STEPS=()=>['',nm(BOTTOM)+' cross','Floor','Second row',nm(TOP)+' cross','Fish','Headlights','Finish'];
+  const STEPS=()=>['',nm(BOTTOM)+' cross','Bottom row','Second row',nm(TOP)+' cross','Fish','Headlights','Finish'];
   // for each pattern: where it goes (the rule to learn), how many times, and what to do afterwards
   const RULE={
-    'mid right':(T,B)=>[`Find a ${B} tile in the middle row. Face it, on the right. No ${B} on top above it.`,'1 time',`Goal: 4 ${B} tiles around the ${T} center.`],
-    'mid left':(T,B)=>[`Find a ${B} tile in the middle row. Face it, on the left. No ${B} on top above it.`,'1 time',`Goal: 4 ${B} tiles around the ${T} center.`],
-    'low under':(T,B)=>[`Find an edge with ${B} underneath. Face it. No ${B} on top above it.`,'1 time',`Goal: 4 ${B} tiles around the ${T} center.`],
-    'low front':(T,B)=>[`Sideways, bottom row. Face it, with an <b>empty spot</b> above it.`,'1 time','These 3 moves always fix it. No finding it again.'],
-    'top front':(T,B)=>[`Sideways, top row. Face it.`,'1 time','These 3 moves always fix it. No finding it again.'],
-    down:(T,B)=>[`Look under each ${B} edge on top. Spin the top until its side tile matches a wall. Face that wall.`,'1 time','Then match the next edge the same way.'],
-    corner:(T,B)=>[`Find a top corner with ${B}. Put it at the <b>front-right</b>, between the 2 walls it matches.`,'Repeat',`Until the corner drops in with ${B} facing down. Keep the cube still.`],
-    'pop corner':(T,B)=>[`No ${B} corners on top. Put a wrong bottom corner at the <b>front-right</b> to pop it out.`,'1 time','Then look for it on top.'],
-    'go right':T=>[`Find a top edge with no ${T}. Spin the top to match its side tile to a wall. Face that wall.`,'1 time','Its top tile matches the <b>right</b> wall, so it goes right.'],
-    'go left':T=>[`Find a top edge with no ${T}. Spin the top to match its side tile to a wall. Face that wall.`,'1 time','Its top tile matches the <b>left</b> wall, so it goes left.'],
-    'pop edge':T=>[`Every top edge has ${T}. Put a wrong middle edge at the <b>front-right</b> to pop it out.`,'1 time','Then look for it on top.'],
+    'mid right':(T,B)=>[`Hold it so ${B} is on the front, <b>right</b> side. Spin the top until its right spot has no ${B}.`,'1 time',`${B} lands next to ${T}.`],
+    'mid left':(T,B)=>[`Hold it so ${B} is on the front, <b>left</b> side. Spin the top until its left spot has no ${B}.`,'1 time',`${B} lands next to ${T}.`],
+    'low under':(T,B)=>[`Hold it so ${B} is <b>under</b> the front side. Spin the top until its front spot has no ${B}.`,'1 time',`${B} lands next to ${T}.`],
+    'low front':(T,B)=>[`Hold it so ${B} is on the front, <b>bottom</b> row. Spin the top until its front spot has no ${B}.`,'1 time',`${B} lands next to ${T}.`],
+    'top front':(T,B)=>[`Hold it so ${B} is on the front, <b>top</b> row. Leave the top where it is.`,'1 time',`${B} lands next to ${T}.`],
+    down:(T,B)=>[`Match a petal's <b>side</b> color to the center below it. Then <b>rotate that side 180°</b>.`,'180°',`The petal flips down to ${B}. Then do the next one.`],
+    corner:(T,B)=>[`Put an empty bottom corner at the <b>front-right</b>. Spin the top until a ${B} tile is right above it.`,'Handshake',`Repeat until ${B} is on the bottom.`],
+    sideways:(T,B)=>[`${B} is in the corner already, but it faces <b>sideways</b>. Put it at the <b>front-right</b>, bottom row.`,'Handshake',`Repeat until ${B} is on the bottom.`],
+    kick:(T,B)=>[`The floor is ${B}, but a corner doesn't match its sides. Put that corner at the <b>front-right</b>, bottom row.`,'Part of a handshake','Do it 1 time. The corner pops up to the top.'],
+    home:(T,B)=>[`Look at the ${B} corner on top. Find the 2 centers with its <b>other 2 colors</b>, and put the spot between them at the <b>front-right</b>. Spin the top until the corner is right above it.`,'Handshake',`Repeat until ${B} is on the bottom.`],
+    'go right':T=>[`Line up a top edge that has no ${T} with its center. The color on top of it matches the center on your <b>right</b>.`,'Right moves','The edge drops into the middle row, on the right.'],
+    'go left':T=>[`Line up a top edge that has no ${T} with its center. The color on top of it matches the center on your <b>left</b>.`,'Left moves','The edge drops into the middle row, on the left.'],
+    'pop edge':T=>[`Every top edge has ${T}. Hold a wrong middle edge at the <b>front-right</b>.`,'Right moves','Do them 1 time to pop it out. Then it is on top.'],
     dot:T=>[`No ${T} edges on top, just a <b>dot</b>. Any side can face you.`,'1 time',"Then look at the top again. You'll have an L."],
     L:T=>[`The ${T} edges make an <b>L</b>. Turn the cube until it points to the <b>back-left</b>.`,'2 times','Keep the cube still between times.'],
     line:T=>[`The ${T} edges make a <b>line</b>. Turn the cube until it goes <b>side to side</b>.`,'1 time','That makes the cross.'],
@@ -850,20 +868,22 @@ function start(saved){
     'no wall':()=>['No wall is fully solved yet. Any side can face you.','1 time','Then put the solved wall at the back and repeat.']};
 
   /* every scenario for each step: name, small picture, and how to tell. The person decides which one it is. */
-  const ASK=[,(T,B)=>`Find a ${B} edge. Where is it?`,(T,B)=>`Is there a ${B} corner on the top layer?`,T=>`Find a top edge with no ${T}. Which way does it go?`,T=>`What do the ${T} edges make on top?`,T=>`How many corners have ${T} facing up?`,()=>'How many sides have <b>headlights</b>? (2 matching top corners)',()=>'First check the top corners. Do both match the center on <b>every</b> side? Then, is any wall fully solved?'];
-  const CASES=[,['mid right','mid left','low under','low front','top front','down'],['corner','pop corner'],['go right','go left','pop edge'],['dot','L','line'],['none','one','two','diag'],['no lights','lights','line up'],['wall','lone','no wall']];
+  const ASK=[,(T,B)=>`Find a ${B} edge. Where is it?`,(T,B)=>`Is the floor all ${B} yet?`,T=>`Line up a top edge that has no ${T}. Then look at the color on top of it. Which way is that center?`,T=>`What do the ${T} edges make on top?`,T=>`How many corners have ${T} facing up?`,()=>'How many sides have <b>headlights</b>? (2 matching top corners)',()=>'First check the top corners. Do both match the center on <b>every</b> side? Then, is any wall fully solved?'];
+  const CASES=[,['mid right','mid left','low under','low front','top front','down'],['corner','sideways','kick','home'],['go right','go left','pop edge'],['dot','L','line'],['none','one','two','diag'],['no lights','lights','line up'],['wall','lone','no wall']];
   // pictures: [view, center grid of 9, back/top strip, left strip, right strip, front/bottom strip]; T top color, B bottom color, 1 and 2 side colors
   const CASE={
-    'mid right':['Middle, right',['f','.....B...','','','',''],(T,B)=>`Look for ${B} facing you in the middle row.`],
-    'mid left':['Middle, left',['f','...B.....','','','',''],(T,B)=>`Look for ${B} facing you in the middle row.`],
-    'low under':['Underneath',['f','.........','','','','.B.'],(T,B)=>`Look for ${B} on the bottom that isn't finished yet.`],
-    'low front':['Bottom row',['f','.......B.','','','',''],(T,B)=>`Look for ${B} facing you in the bottom row.`],
-    'top front':['Top row',['f','.B.......','','','',''],(T,B)=>`Look for ${B} facing you in the top row.`],
+    'mid right':['Right side',['f','.....B...','','','',''],(T,B)=>`Look for ${B} on the right side of the front.`],
+    'mid left':['Left side',['f','...B.....','','','',''],(T,B)=>`Look for ${B} on the left side of the front.`],
+    'low under':['Underneath',['f','.........','','','','.B.'],(T,B)=>`Tip the cube and look for ${B} on the bottom.`],
+    'low front':['Bottom row',['f','.......B.','','','',''],(T,B)=>`Look for ${B} in the bottom row, facing out.`],
+    'top front':['Top row',['f','.B.......','','','',''],(T,B)=>`Look for ${B} in the top row, facing out.`],
     down:['All 4 are up',['t','.B.BTB.B.','','','',''],(T,B)=>`Every ${B} edge has to be facing up first.`],
-    corner:['Yes, on top',['f','..B......','','','',''],(T,B)=>`Check all 4 top corners, on every side, for ${B}.`],
-    'pop corner':['No, none',['f','........B','','','',''],(T,B)=>`Check all 4 top corners again. One has ${B}.`],
-    'go right':['Goes right',['f','.1..1....','.2.','','.2.',''],()=>'Match the side tile to its wall, then look at the tile on top.'],
-    'go left':['Goes left',['f','.1..1....','.2.','.2.','',''],()=>'Match the side tile to its wall, then look at the tile on top.'],
+    corner:['Not yet: one is on top',[],(T,B)=>`Is there an empty corner, and a ${B} corner on top?`],
+    sideways:['Not yet: one is sideways',[],(T,B)=>`Is ${B} in a bottom corner, but facing out?`],
+    kick:["Yes, but it doesn't match",[],(T,B)=>`Is the whole floor ${B}, with a corner that doesn't match its sides?`],
+    home:['Yes, and one is popped up',[],(T,B)=>`Is one ${B} corner on top, and the other 3 on the floor?`],
+    'go right':['To the right',['f','.1..1....','.2.','','.2.',''],()=>"Not that way. Look at the color on <b>top</b> of the edge, then find the center with the same color."],
+    'go left':['To the left',['f','.1..1....','.2.','.2.','',''],()=>"Not that way. Look at the color on <b>top</b> of the edge, then find the center with the same color."],
     'pop edge':['None left',['t','.T.TTT.T.','','','',''],T=>`Check the 4 top edges again. One has no ${T}.`],
     dot:['Dot',['t','....T....','','','',''],T=>`A dot has no ${T} edges facing up.`],
     L:['L-shape',['t','.T.TT....','','','',''],T=>`An L has 2 ${T} edges side by side, around a corner.`],
@@ -880,7 +900,7 @@ function start(saved){
     'no wall':['No wall',['t','TTTTTTTTT','121','','',''],()=>'Look again. One wall is a single color all the way up.']};
   /* ============ OTHER WAYS ============ The way taught here is the default. Each of these swaps in different moves for one step, only when chosen. */
   const WAYS={
-    2:{name:'Three quick drops',why:"3 to 7 moves, done once, instead of repeating 4 moves up to 5 times. You choose by where the floor color faces.",moves:(T,B)=>[[`${B} faces right`,Solve.A.dropR],[`${B} faces you`,Solve.A.dropF],[`${B} faces up`,Solve.A.dropU]],rule:{corner:(T,B)=>[`Find a top corner with ${B}. Put it at the <b>front-right</b>, between the 2 walls it matches.`,'1 time',`The moves depend on where ${B} faces: right, you, or up.`]}},
+    2:{name:'Three quick drops',why:"3 to 7 moves, done once, instead of repeating 4 moves up to 5 times. You choose by where the floor color faces.",moves:(T,B)=>[[`${B} faces right`,Solve.A.dropR],[`${B} faces you`,Solve.A.dropF],[`${B} faces up`,Solve.A.dropU],['Pop a corner up',Solve.A.kick]],rule:{corner:(T,B)=>[`Put an empty bottom corner at the <b>front-right</b>. Spin the top until a ${B} tile is right above it.`,'1 time',`The moves depend on where ${B} faces: right, you, or up.`],home:(T,B)=>[RULE.home(T,B)[0],'1 time',`The moves depend on where ${B} faces: right, you, or up.`]}},
     3:{name:'The hammer finish',why:'Same cases and same length. Only the last 4 moves change. Some hands find it smoother.',moves:()=>[['Goes right',Solve.A.right2],['Goes left',Solve.A.left2]],rule:{}},
     4:{name:'L in one go',why:'The L takes 1 time instead of 2. The dot and the line stay the same.',moves:()=>[['L-shape',Solve.A.ell]],rule:{L:T=>[`The ${T} edges make an <b>L</b>. Turn the cube until it points to the <b>back-left</b>.`,'1 time','That makes the cross.']}},
     5:{name:'One-round fish',why:'Always 1 round instead of up to 3. The catch: 7 patterns to learn instead of 4.',moves:()=>Object.keys(Solve.FISH).map(t=>[CASE[t][0],Solve.FISH[t],t]),rule:{}},
@@ -905,7 +925,8 @@ function start(saved){
     'f u':T=>[`2 ${T} corners up, side by side. Put them at the <b>back</b>, so the other 2 face <b>you</b>.`,'1 time','The whole top is done.'],
     'f t':T=>[`2 ${T} corners up, side by side. Put them on the <b>right</b>.`,'1 time','The whole top is done.'],
     'f bow':T=>[`2 ${T} corners up, diagonal. Put the front-left corner's ${T} tile facing <b>you</b>.`,'1 time','The whole top is done.']});
-  function picture(tag,size){const[v,g,a,l,r,f]=CASE[tag][1],side=Object.keys(SIDES).filter(s=>s!==TOP&&s!==BOTTOM),c={T:TOP,B:BOTTOM,1:side[0],2:side[2]};
+  const ART={'go right':['.......2.','.1..1o...','...o2....'],'go left':['.......2.','.1.o1....','....2....'],lined:['....T..2.','.1..1....','....2....'],corner:['....T...B','....1.11o','....2.o22'],sideways:['....T....','....1.11B','....2.222'],kick:['....T....','....1.112','....2.122'],home:['....T...B','....1.111','....2.222'],'mid right':['....To...','.....B...','.........'],'mid left':['...oT....','...B.....','.........'],'low under':['....T..o.','.........','.........',1],'low front':['....T..o.','.......B.','.........'],'top front':['....T....','.B.......','.........'],down:['.B.BTB.B.','.1..1....','.........']};
+  function picture(tag,size){if(ART[tag])return iso(ART[tag],Math.round(size*1.4));const[v,g,a,l,r,f]=CASE[tag][1],side=Object.keys(SIDES).filter(s=>s!==TOP&&s!==BOTTOM),c={T:TOP,B:BOTTOM,1:side[0],2:side[2]};
     const box=(x,y,w,h,k)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${c[k]?esc(skin.colors[c[k]]):'#8d86a3'}"/>`;let o='';
     [...g].forEach((k,i)=>o+=box(9+i%3*11,9+(i/3|0)*11,10,10,k));
     [...a].forEach((k,i)=>o+=box(9+i*11,3,10,4.5,k));[...f].forEach((k,i)=>o+=box(9+i*11,42.5,10,4.5,k));
@@ -926,7 +947,8 @@ function start(saved){
   const held=H=>{const[u,f]=sees();return u.dot(H[1])>.5&&f.dot(H[2])>.5};
 
   let view=null;
-  const goTo=(H,done)=>{const m=new THREE.Matrix4().makeBasis(...H),b=HOME.clone().multiply(new THREE.Quaternion().setFromRotationMatrix(m).invert());spin=0;view={a:root.quaternion.clone(),b,t:performance.now(),done}};
+  const TILT=new THREE.Quaternion().setFromEuler(new THREE.Euler(.33,-.71,0)); // turned a little more, so the front-right corner points at you
+  const goTo=(H,done)=>{const m=new THREE.Matrix4().makeBasis(...H),b=(L&&L.step===2&&L.slot?TILT:HOME).clone().multiply(new THREE.Quaternion().setFromRotationMatrix(m).invert());spin=0;view={a:root.quaternion.clone(),b,t:performance.now(),done}};
 
   /* ---------- the arrow ---------- */
   const arrow=new THREE.Group();arrow.visible=false;arrow.add(new THREE.Group());root.add(arrow);
@@ -934,8 +956,16 @@ function start(saved){
   const straight=(e,two)=>{const h=.14+e,H=.4+e*1.5,x=[poly([[-1.3-e,-h],[.6,-h],[.6,h],[-1.3-e,h]]),poly([[.55-e,-H],[1.3+e*1.6,0],[.55-e,H]])];if(two)x.push(poly([[-.15-e,-H],[.6+e*1.6,0],[-.15-e,H]]));return x};
   const curved=(e,two)=>{const R=.95,h=.14+e,H=.4+e*1.5,a0=3.7+e,a1=-.35,at=(r,t)=>[r*Math.cos(t),r*Math.sin(t)],p=[];for(let i=0;i<=30;i++)p.push(at(R+h,a0+(a1-a0)*i/30));for(let i=30;i>=0;i--)p.push(at(R-h,a0+(a1-a0)*i/30));
     const head=t=>poly([at(R+H,t+e),at(R+.03,t-.62-e*1.3),at(R-H,t+e)]),x=[poly(p),head(a1+.05)];if(two)x.push(head(a1+.95));return x};
-  function point(H,m){ // draw the arrow for one move, in the direction the tiles travel
-    const g=arrow.children[0];g.children.forEach(c=>{c.geometry.dispose();c.material.dispose()});g.clear();
+  /* a turn of 180 degrees: an arrow that keeps sweeping around the face, from the top to the bottom */
+  const sweep=(a0,a1)=>{const G=new THREE.Group(),R=1.02,N=22;for(let k=1;k<=N;k++){const f=new THREE.Group(),end=a0+(a1-a0)*k/N,dir=Math.sign(a1-a0),at=(r,t)=>[r*Math.cos(t),r*Math.sin(t)];
+      for(const[e,c,z]of[[.075,'#ffffff',0],[0,skin.arrow,.015]]){const h=.15+e,p=[],n=Math.max(2,k*2),stop=end-dir*.08;for(let i=0;i<=n;i++)p.push(at(R+h,a0-dir*e*.9+(stop-a0)*i/n));for(let i=n;i>=0;i--)p.push(at(R-h,a0-dir*e*.9+(stop-a0)*i/n));const H=.4+e*1.5,head=poly([at(R+H,end-dir*(.12+e)),at(R,end+dir*(.48+e*1.3)),at(R-H,end-dir*(.12+e))]);
+        const m=new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide});for(const s of[poly(p),head]){const q=new THREE.Mesh(new THREE.ShapeGeometry(s),m);q.position.z=z;f.add(q)}}
+      f.visible=k===N;G.add(f)}return G};
+  function pointHalf(H,part){const g=arrow.children[0];g.traverse(c=>{c.geometry?.dispose();c.material?.dispose()});g.clear();const[X,Y,Z]=H,s=part||1,P=Math.PI; // part: the quarter that is left, and which way it was going
+    g.add(sweep(part?(s>0?0:P):P/2,part?(s>0?-P/2+.4:P*1.5-.4):-P/2+.4));arrow.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(X,Y,Z));arrow.position.copy(Z).multiplyScalar(1.68);arrow.scale.set(1,1,1);g.position.set(0,0,0);g.rotation.set(0,0,0);arrow.userData={round:true,sweep:performance.now()};arrow.visible=true;light(real(H,'F2'))}
+  function sweepTick(){const f=arrow.children[0].children[0]?.children;if(!f)return;const e=((performance.now()-arrow.userData.sweep)/1000)%2.1,k=calm.matches?1:Math.min(1,e/1.45),n=Math.max(0,Math.min(f.length-1,Math.floor(k*k*(3-2*k)*f.length)));f.forEach((o,i)=>o.visible=i===n)}
+  function point(H,m){if(m==='F2'&&L?.step===1){const a=hist.at(-1),mv=real(H,'F2');pointHalf(H,L.half&&a?(Math.sign(a[2])===Math.sign(mv[2])?1:-1):0);return}arrow.userData.sweep=0; // draw the arrow for one move, in the direction the tiles travel
+    const g=arrow.children[0];g.traverse(c=>{c.geometry?.dispose();c.material?.dispose()});g.clear();
     const[a,l,n]=Solve.raw(m),two=m[1]==='2',f=m[0]==='F',ax=V(0,0,0).setComponent(a,1);
     const face=m[0]==='B'?V(0,1,0):V(0,0,1),spot=f?face.clone():face.clone().addScaledVector(ax,l);
     const dir=f?V(1,0,0):ax.clone().cross(spot).multiplyScalar(Math.sign(n)).projectOnPlane(face).normalize();
@@ -952,7 +982,11 @@ function start(saved){
     for(const b of[34,20,8]){x.shadowBlur=b;x.beginPath();x.roundRect(35,35,186,186,16);x.stroke()}
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
     const m=new THREE.Mesh(new THREE.PlaneGeometry(4.2,4.2),new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:.7,depthWrite:false,side:THREE.DoubleSide}));m.visible=false;root.add(m);return m})();
-  function glowFront(){const on=!!(L&&L.H&&L.tag&&!L.fin&&!(L.step===1&&L.mode!=='ref'&&!/front/.test(L.g?.tag)&&!L.arrow&&!L.place&&!L.demo)&&(L.ready||L.demo==='show'));halo.visible=on;dirty=true;
+  const nest=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle=x.shadowColor=skin.frontGlow;x.fillStyle='rgba(255,243,166,.42)';x.beginPath();x.roundRect(20,20,88,88,14);x.fill();for(const[b,w]of[[16,9],[8,8],[0,7]]){x.shadowBlur=b;x.lineWidth=w;x.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide}),G=new THREE.Group();for(let i=0;i<3;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.42,1.42),m);q.renderOrder=5;G.add(q)}G.visible=false;root.add(G);return{G,m}})();
+  function glowNest(){const line=!!(L&&L.step===3&&L.line&&!L.fin&&!L.prog&&!L.off),on=line||!!(L&&L.step===2&&L.slot&&!L.fin);nest.G.visible=on;if(!on)return;
+    if(line){const H=L.line;[[[0,1,1],H[2]],[[0,0,1],H[2]],L.lined?[[0,1,1],H[1]]:[[1,0,1],H[0]]].forEach(([p,n],i)=>{const q=nest.G.children[i];q.position.copy(out(H,!L.lined&&!i?[1,0,1]:p)).addScaledVector(n,.64);q.quaternion.setFromUnitVectors(AX[2],n)});return}
+    const H=L.slot,c=out(H,[1,-1,1]);[[H[2],.2],[H[0],.2],[H[1].clone().negate(),.06]].forEach(([n,up],i)=>{const q=nest.G.children[i];q.position.copy(c).addScaledVector(n,.5+up*.5+.09);q.quaternion.setFromUnitVectors(AX[2],n)})}
+  function glowFront(){glowNest();const on=!!(L&&L.H&&L.tag&&!L.fin&&!(L.step===2&&L.slot)&&!(L.step===3&&L.line)&&(L.ready||L.demo==='show'));halo.visible=on;dirty=true;
     if(on){halo.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(...L.H));halo.position.copy(L.H[2]).multiplyScalar(1.5)}}
 
   /* ---------- your cube's story: every move since it was mixed, and where each step and round began ---------- */
@@ -963,7 +997,7 @@ function start(saved){
     trail.m=[];mark();for(const m of all){commit(...m);trail.m.push(m);mark()}putBack(now)}
   function visit(k,n){ // go back to a step (or one round of it) on your own cube; your real spot is kept
     stopDemo(true);flush();const q=n==null?null:trail.rounds[n];L.mine??={p:shot(),h:hist};L.mode='back';L.visit={k,n};L.back=null;hist=[];
-    replay(q?q.i:trail.marks[k]);if(q){view=null;root.quaternion.fromArray(q.view)}begin();if(q){L.tag=q.tag;assess()}if(!q)topUp();show();save()}
+    replay(q?q.i:trail.marks[k]);if(q){view=null;root.quaternion.fromArray(q.view)}begin();if(q){L.tag=q.tag;Solve.mem.row=q.row||0;L.slot=null;assess()}if(!q)topUp();show();save()}
   const home=()=>{if(L.mine){putBack(L.mine.p||L.mine);hist=L.mine.h||[];L.mine=null}};
 
   /* ---------- lessons ---------- */
@@ -973,8 +1007,8 @@ function start(saved){
     L={mode:d?.mode||'my',mine:d?.mine||null,arrow:false,seq:[],prog:0,seen:d?.seen||[],back:d?.back||null,visit:d?.visit,refk:d?.refk,tag:null};
     if(!d&&(!trail.on||trail.over&&!solved())){newTrail(true)}document.body.classList.add('learn');
     document.body.classList.toggle('ask',!chosen||askFirst);
-    if(d?.mode>0&&!d.mine)practice(d.mode);else{begin();if(d?.tag){L.tag=d.tag;assess()}topUp()}show();save()}
-  function exit(){stopDemo(true);home();L=null;halo.visible=false;noArrow();document.body.classList.remove('learn','ask','lesson');noRing();
+    if(d?.mode>0&&!d.mine)practice(d.mode);else{begin();if(d?.tag){L.tag=d.tag;if(d.row&&!Solve.mem.row&&L.step===2){Solve.mem.row=1;L.slot=null}assess()}topUp()}show();save()}
+  function exit(){stopDemo(true);home();L=null;halo.visible=nest.G.visible=false;noArrow();document.body.classList.remove('learn','ask','lesson');noRing();
     $('title').innerHTML=LOGO;show();fit();save();Logo.place()}
   function pick(mode){stopDemo(true);flush();L.back=null;
     if(mode==='my'){home();L.mode='my';begin();topUp()}
@@ -996,23 +1030,30 @@ function start(saved){
     goTo(turned(L.H,Math.random()<.5?1:3))} // never start already in place: finding the hold is the lesson
   const slideTo=(row,b)=>{if(b)row.scrollLeft+=b.getBoundingClientRect().left+b.offsetWidth/2-row.getBoundingClientRect().left-row.clientWidth/2}; // moves the row only, never the page
   function begin(){L.step=null;L.flip=false;assess(true);teach();slideTo($('picks'),[...$('picks').querySelectorAll('[aria-pressed=true],.here')].pop())}
-  function topUp(){const u=topDir(read()),[su,sf]=sees();if(su.dot(u)<.5)goTo(grip(u,Math.abs(sf.dot(u))<.5?sf:su))} // bring the top color up; finding the pattern is still yours
+  function topUp(){if(L.step===2&&L.slot||L.step===3&&L.line)return;const u=topDir(read()),[su,sf]=sees();if(su.dot(u)<.5)goTo(grip(u,Math.abs(sf.dot(u))<.5?sf:su))} // bring the top color up; finding the pattern is still yours
+  // every move of a round, in order. The last "top" turn of a handshake is left out: by then the corner is already in
+  const seqOf=(g,H)=>{const o=[];for(let t=1;t<=g.times;t++)g.alg.forEach((m,row)=>o.push({m,mv:real(H,m),row,time:t}));if(/^(corner|sideways|home)$/.test(g.tag)&&o.at(-1).m[0]==='U')o.pop();return o};
   function assess(fresh){ // read the cube and the way it is being held, and see whether the pattern is in place
     if(L.mode==='my')mark();
     const o=read(),u=topDir(o),[su,sf]=sees(),upright=su.dot(u)>.5;
-    const H=grip(u,upright?sf:AX.find(x=>Math.abs(x.dot(u))<.5).clone()),S=seen(o,H),wasFin=L.fin;if(fresh){L.tag=L.wrong=null;L.place=false}
-    {const h=Solve.have(S),n=h.petals+h.homes;L.flip=L.mode!=='ref'&&Solve.step(S)===1&&(n===4||!!L.flip&&!fresh&&n===3);if(L.flip)L.tag=n===4?'down':null;L.H0=H;L.S=S;L.tally=L.tally&&!fresh?L.tally:{...h,step:Solve.step(S)};if(fresh){L.top=points(L.tally);L.good=L.note='';L.hint=0;noRing()}}
-    let r=Solve.look(S,L.tag);if(L.tag&&!r.hint){L.tag=null;r=Solve.look(S)}L.tags=r.tags;
+    let H=grip(u,upright?sf:AX.find(x=>Math.abs(x.dot(u))<.5).clone()),S=seen(o,H);const wasFin=L.fin,row0=Solve.mem.row;Solve.phase(S,L.step==null&&!L.keep);const kept=L.step!=null;L.keep=0;if(L.mode==='ref'&&L.tag)Solve.mem.row=/kick|home/.test(L.tag)?1:0;const floor=L.mode!=='ref'&&Solve.step(S)===2;let at2=null;
+    if(floor){let Z=L.slot;at2=Z&&Z[1].dot(u)>.5?Solve.here(seen(o,Z)):null;if(!at2){const k=Solve.slot(S)??0;Z=L.slot=turned(H,k);at2=Solve.here(seen(o,Z));L.turnTo=true}H=Z;S=seen(o,H)}else L.slot=null;
+    const row2=L.mode!=='ref'&&Solve.step(S)===3;let at3=null;
+    if(row2){const lined=Z=>{const h=seen(o,Z),m=Z[1].dot(u)>.5?Solve.match(h,3):null;return m?{H:Z,S:h,g:m}:null};let b=L.line&&lined(L.line);if(!b)for(const k of[0,3,1,2]){b=lined(turned(H,k));if(b)break}
+      const stuck=b?.g.tag==='pop edge';if(b){if(L.find||!L.line){if(!stuck)L.tag=null;L.turnTo=!held(b.H)}L.line=b.H;H=b.H;S=b.S;at3={k:0,spin:[],g:b.g};L.lined=!stuck;if(stuck)L.tag='pop edge'}else{L.line=null;L.lined=false}L.find=!b}else{L.line=null;L.find=L.lined=false}
+    if(fresh){L.tag=L.wrong=null;L.place=false}
+    {const h=Solve.have(S),n=h.petals+h.homes;L.count=h;L.row=Solve.mem.row;if(kept&&L.row&&!row0)L.rowNew=1;L.flip=L.mode!=='ref'&&Solve.step(S)===1&&(n===4||!!L.flip&&!fresh&&n===3);if(L.flip)L.tag=n===4?'down':null;if(L.flip!==!!L.arcs){L.arcs=L.flip;L.arrow=L.flip}L.H0=H;L.S=S;L.tally=L.tally&&!fresh?L.tally:{...h,step:Solve.step(S)};if(fresh){L.top=points(L.tally);L.good=L.note='';L.hint=0;noRing()}}
+    let r=at3?{step:3,now:at3.g,hint:at3,tags:[at3.g.tag]}:floor&&at2?{step:2,now:at2.spin.length?null:at2.g,hint:at2,tags:[at2.g.tag]}:Solve.look(S,L.tag);if(floor&&at2)L.tag=at2.g.tag;if(L.find)L.tag=r.hint?.g.tag||null;if(L.tag&&!r.hint){L.tag=null;r=Solve.look(S)}L.tags=r.tags;
     L.base0=o;L.prog=0;L.off=L.half=L.fin=false;L.seq=[];L.states=[o.join()];
     L.fin=!!L.step&&r.step>L.step;L.next=r.step;if(!L.fin)L.step=r.step;else if(!wasFin&&!L.demo){sfx('step');sparkle(320)}
-    L.ready=!L.fin&&upright&&!!r.now;L.g=L.fin?L.g:L.ready?r.now:r.hint?.g;L.H=L.ready?H:r.hint&&turned(H,r.hint.k);L.spin=L.ready?[]:r.hint?.spin;L.held=true;L.hintAt=L.ready?{k:0,spin:[]}:r.hint;if(L.flip&&!L.tag&&L.g)L.tag=L.g.tag;
-    if(L.ready){let now=o;for(let t=1;t<=L.g.times;t++)L.g.alg.forEach((m,row)=>{const mv=real(H,m);L.seq.push({m,mv,row,time:t});now=Solve.go(now,Solve.perm(...mv));L.states.push(now.join())})}
-    L.start=L.ready?{i:trail.m.length,p:shot(),h:hist.length,view:root.quaternion.toArray()}:null; // where this round began, for Rewind
+    L.ready=!L.fin&&upright&&!!r.now;L.g=L.fin?L.g:L.ready?r.now:r.hint?.g;L.H=L.ready?H:r.hint&&turned(H,r.hint.k);L.spin=L.ready?[]:r.hint?.spin;if((floor||at3)&&!L.fin){if(L.turnTo){L.turnTo=false;goTo(H)}L.held=!!view||held(H);L.near=[Solve.mid(S,'F'),Solve.mid(S,'R')];L.above=S[Solve.id[Solve.key([0,1,1],1,1)]]}else L.held=true;L.hintAt=L.ready?{k:0,spin:[]}:r.hint;if(L.flip&&!L.tag&&L.g)L.tag=L.g.tag;
+    if(L.ready){let now=o;for(const q of seqOf(L.g,H)){L.seq.push(q);now=Solve.go(now,Solve.perm(...q.mv));L.states.push(now.join())}}
+    L.start=L.ready?{i:trail.m.length,p:shot(),h:hist.length,view:root.quaternion.toArray(),row:L.row}:null; // where this round began, for Rewind
     draw();fit();follow()}
   const spins=()=>{const m=real(L.H||grip(...sees()),'U');return[1,2,-1].map(k=>Solve.go(L.base0,Solve.perm(m[0],m[1],k)).join())}; // same cube, top layer spun
   function check0(undone){ // compare the cube with the list after every turn; works however you got there
     if(L.demo||L.fin&&!undone)return;if(!undone&&L.start){L.back=L.start;L.back.tag=L.g.tag;L.start=null;
-      if(L.mode==='my'&&trail.on&&!trail.rounds.some(q=>q.i===L.back.i))trail.rounds.push({k:L.step,i:L.back.i,tag:L.g.tag,view:L.back.view})}if(L.step===1&&L.mode!=='ref'){const i=L.seq.length>2?L.states.indexOf(read().join()):-1;if(i>0&&i<L.seq.length){L.prog=i;L.note='';draw();follow();return}assess();return}const now=read().join(),n=L.seq.length;L.half=false;let at=-1;
+      if(L.mode==='my'&&trail.on&&!trail.rounds.some(q=>q.i===L.back.i))trail.rounds.push({k:L.step,i:L.back.i,tag:L.g.tag,view:L.back.view,row:L.row})}if(L.step===1&&L.mode!=='ref'){const now=read().join(),i=L.ready?L.states.indexOf(now):-1,q=L.seq[0];if(L.ready&&i<0&&q?.m[1]==='2'&&!L.prog){const[a,l]=q.mv,o=L.states[0].split(',');if([1,-1].some(k=>Solve.go(o,Solve.perm(a,l,k)).join()===now)){L.half=true;L.note='';draw();follow();return}}L.half=false;if(i>0&&i<L.seq.length){L.prog=i;L.note='';draw();follow();return}assess();return}const now=read().join(),n=L.seq.length;L.half=false;let at=-1;
     for(const i of[L.prog+1,L.prog,...L.states.map((_,i)=>i).sort((a,b)=>Math.abs(a-L.prog)-Math.abs(b-L.prog))])if(L.states[i]===now){at=i;break}
     if(at>0&&at===n||at<0&&!L.prog&&!L.off&&L.H&&spins().includes(now)||L.fin||at<0&&undone&&!L.off){assess(at===n||L.fin||at<0&&undone);return}
     if(at<0&&L.seq[L.prog]?.m[1]==='2'){const[a,l]=L.seq[L.prog].mv,o=L.states[L.prog].split(',');L.half=[1,-1].some(k=>Solve.go(o,Solve.perm(a,l,k)).join()===now)}
@@ -1025,73 +1066,89 @@ function start(saved){
   function draw(){
     const q=L.seq[L.prog],S=STEPS(),n=L.step,g=L.g,T=col(TOP),B=col(BOTTOM);
     const ask=!L.demo&&!L.fin&&!L.off&&(L.mode==='ref'?!L.tag:g&&!L.tag),qk=L.mode==='ref'?L.refk:n;document.body.classList.toggle('asking',!!ask);
-    const at=L.mode==='ref'?L.refk:n;$('title').innerHTML=at>7?'Solved':`<small>Step ${at===1&&!L.flip?2:at+2} of 9</small>${at===1&&!L.flip&&!L.fin&&L.mode!=='ref'?'Lily':esc(S[at])}`; // always says where you are
+    const at=L.mode==='ref'?L.refk:n;$('title').innerHTML=at>7?'Solved':`<small>Step ${at===1?L.flip||L.fin?3:2:at===2?L.row||L.fin?5:4:at+3} of 10</small>${at===1&&!L.flip&&!L.fin&&L.mode!=='ref'?'Lily':at===2&&!L.row&&!L.fin?esc(nm(BOTTOM))+' floor':esc(S[at])}`; // always says where you are
     $('picks').innerHTML=`<button data-k="first"><i class="dot" style="background:${esc(skin.colors[BOTTOM])}"></i> ${esc(nm(BOTTOM))} first</button><button data-k="scan">Scan</button><button data-k="my" aria-pressed="${L.mode==='my'}">${L.mode==='my'?'My cube':'Back to my cube'}</button><button data-k="ref" aria-pressed="${L.mode==='ref'}">Different cube</button>`+S.slice(1).map((t,i)=>{const k=i+1,on=L.mode===k||L.mode==='back'&&L.visit.k===k||L.mode==='ref'&&L.refk===k,own=trail.marks[k]!=null&&L.mode!=='ref',here=L.mode==='my'&&n===k;
       const rs=k>1&&own&&(on||L.mode==='my'&&L.step===k)?trail.rounds.map((q,j)=>[q,j]).filter(([q])=>q.k===k):[];
-      return`<button data-k="${k}" class="${here?'here':''}" ${here?'aria-current="step"':''} aria-pressed="${on}"${own?` aria-label="${k+2}. ${esc(t)}, go back to this step on your cube"`:''}>${own?'↺ ':''}${k===1?'2-3. Lily, '+esc(t):k+2+'. '+esc(t)}</button>`+(rs.length>1?rs.map(([q,j],x)=>`<button class="round" data-k="${k}" data-r="${j}" aria-pressed="${on&&L.visit?.n===j}" aria-label="Round ${x+1}">${x+1}</button>`).join(''):'')}).join('');glowFront();
+      return`<button data-k="${k}" class="${here?'here':''}" ${here?'aria-current="step"':''} aria-pressed="${on}"${own?` aria-label="${k>2?k+3:k===1?'2 and 3':'4 and 5'}. ${esc(t)}, go back to this step on your cube"`:''}>${own?'↺ ':''}${k===1?'2-3. Lily, '+esc(t):k===2?'4-5. Floor, '+esc(t).toLowerCase():k+3+'. '+esc(t)}</button>`+(rs.length>1?rs.map(([q,j],x)=>`<button class="round" data-k="${k}" data-r="${j}" aria-pressed="${on&&L.visit?.n===j}" aria-label="Round ${x+1}">${x+1}</button>`).join(''):'')}).join('');glowFront();
     const main=$('watch'),nx=$('nextmove');main.disabled=nx.disabled=false;$('undo2').disabled=!!L.demo||!hist.length;$('again').disabled=!!L.demo||!L.back||hist.length<=L.back.h;nx.setAttribute('aria-pressed',!!L.arrow);
-    const prog=L.mode==='ref'||L.fin?'':n===1?dots(L.flip?L.tally.homes:L.tally.petals+L.tally.homes,BOTTOM):n===2?dots(L.tally.corners,BOTTOM):n===3?dots(L.tally.mids,TOP):'',cheer=L.good?`<b class="good">${L.good}</b> `:'';
-    if(ask){const w=L.wrong,list=n===1&&L.mode!=='ref'?CASES[1].filter(t=>t!=='down'):casesOf(qk);
-      $('hold').innerHTML=w?`<b>Not on this cube.</b> ${CASE[w][2](T,B)}`:L.note?L.note:`${prog}${cheer||(L.mode==='ref'?'Yours: ':prog?'':'Hold ')+T+' top, '+B+' bottom'}<br><b>${n===1&&L.mode!=='ref'?`Find the next ${B} edge. Where is it?`:ASK[qk](T,B)}</b>`;
+    const right=g&&/right/.test(g.tag),up2=L.lined&&n===3&&L.mode!=='ref';const prog=L.mode==='ref'||L.fin?'':n===1?dots(L.flip?L.tally.homes:L.tally.petals+L.tally.homes,BOTTOM):n===2?dots(L.row?L.count.corners:L.count.down,BOTTOM):n===3?dots(L.count.mids,TOP):'',cheer=L.good?`<b class="good">${L.good}</b> `:'';
+    if(ask){const w=L.wrong,list=n===1&&L.mode!=='ref'?CASES[1].filter(t=>t!=='down'):up2?['go left','go right']:casesOf(qk);
+      $('hold').innerHTML=w?`<b>Not on this cube.</b> ${CASE[w][2](T,B)}`:L.note?L.note:`${prog}${cheer||(L.mode==='ref'?'Yours: ':prog?'':'Hold ')+T+' top, '+B+' bottom'}<br>${up2?`${col(L.near[0])} lines up with its center. The tile on <b>top</b> of that edge is ${col(L.above)}. <b>Which way is the ${col(L.above)} center?</b>`:''}<b>${up2?'':n===1&&L.mode!=='ref'?`Find ${L.tally.petals+L.tally.homes?'the next':'a'} ${B} edge. Which picture is it?`:ASK[qk](T,B)}</b>`;
       $('cases').style.setProperty('--n',list.length>6?4:list.length>4?3:list.length);$('cases').innerHTML=list.map(t=>`<button data-t="${t}" class="${t===w?'no':''}">${picture(t,44)}<span>${CASE[t][0]}</span></button>`).join('');
       $('list').innerHTML=$('info').innerHTML='';$('nextmove').textContent=L.hint?'Tell me':'Show me where';nx.disabled=L.mode==='ref';main.textContent=w?'Show it anyway':'Watch, then undo';main.disabled=!w;return}
     if(!g){$('hold').innerHTML='<b>You solved it.</b> Pick a step above to practice it, or start again from a new scramble.';$('list').innerHTML='';$('info').innerHTML='';nx.textContent='Show next move';nx.disabled=true;main.textContent='Start again';return}
-    const coach=n===1&&L.mode!=='ref'&&!/front/.test(g.tag)&&!L.demo&&!L.fin&&!L.arrow&&!L.place;const[rule,most,after]=ruleOf(g.tag)(T,B),big=g.tag==='wall'?(g.times>1?'2 times':'1 time'):most;
+    const coach=false;const[rule,most,after]=ruleOf(g.tag)(T,B),big=n===2&&g.tag==='kick'?'Pop it up':n===2&&(!Solve.use[2]||g.tag==='sideways')?'Handshake':n===3?(g.tag==='go left'?'Left moves':'Right moves'):g.tag==='wall'?(g.times>1?'2 times':'1 time'):most;
     $('hold').innerHTML=L.demo?`<b>${L.demo==='undo'||L.demo==='rewind'?'Now undoing it, so you can do it.':L.demo==='place'?'First, getting into position.':'Watch the moves.'}</b>`
       :L.fin?`<b>${L.next>7?'That solved the whole cube.':esc(S[L.step])+' done.'}</b>${L.step===6?' Look around: on <b>all 4 sides</b>, both top corners match the center. That must be true before you finish.':''}`
-      :coach?`${prog}${L.note?'':cheer||(L.right?'<b class="good">✓ Right.</b> ':'')}<br>${L.note||COACH[L.flip?'down':g.tag](B)}`
+      :L.note?`${prog}<br>${L.note}`
+      :L.flip&&L.mode!=='ref'?`${prog}${cheer}<br>${rule}`
+      :L.find&&n===3&&L.mode!=='ref'?`${prog}${cheer}<br>Look at the 4 edges on top. Find one with <b>no ${T}</b>. Spin the top until its <b>side</b> color matches the center under it.`
+      :n===3&&L.line&&L.held&&!L.off&&!L.prog?`${prog}${cheer}<br>${L.lined?`The ${col(L.above)} center is on the <b>${right?'right':'left'}</b>, so do the <b>${right?'Right':'Left'} moves</b>.`:`Every edge on top has ${T}. One edge is stuck in the wrong spot, and it's <b>glowing</b>. Do the Right moves once to pop it out.`}`
+      :n===2&&L.slot&&L.held&&!L.off?`${prog}${cheer}<br>${{kick:`The <b>glowing corner</b> doesn't match its sides. Pop it up to the top with these 3 moves.`,sideways:`${B} is in the <b>glowing corner</b>, but it faces sideways. Do the <b>handshake</b> until ${B} is on the bottom.`,corner:L.ready?`${B} is right above the <b>glowing corner</b>. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The <b>glowing corner</b> is empty. Spin the top until a ${B} tile is right above it.`,home:L.ready?`It's right above its home. Do ${Solve.use[2]?'these moves <b>once</b>.':`the <b>handshake</b> until ${B} is on the bottom.`}`:`The ${B} corner on top also has ${col(L.near[0])} and ${col(L.near[1])}. Its home is <b>glowing</b>, between those 2 centers. Spin the top until it's right above.`}[g.tag]}`
       :L.off?"<b>That turn wasn't in the list.</b> Tap Undo, or tap New plan to carry on from here."
       :!L.held?`<b>The cube moved.</b> Turn it back to how you were holding it, with ${T} on top.`
       :`${prog}${cheer}${L.mode==='ref'?'Yours: ':L.right&&!L.prog?'<b>✓ Right.</b> ':prog?'':'Hold '}${prog?`${T} top, ${B} bottom`:`${T} on top, ${B} on bottom.`}<br>${rule}${L.ready&&!L.prog?` <b class="yes">✓ In place</b>`:''}`;
-    $('list').innerHTML=coach?'':g.alg.map((m,j)=>{const now=q&&!L.fin&&j===q.row;return`<li class="${now?'now':L.fin||q&&j<q.row?'past':''}"><span>${j+1}</span>${g.tag==='line up'?'Spin the top':Solve.word(m)}${now&&L.half?' (1 more)':''}</li>`}).join('');
-    $('info').innerHTML=coach?(L.flip?'':`<button id="change">Pick again</button>`):`${L.prog||L.fin||L.demo?'':`<button id="change">Pick again</button>`}${picture(g.tag,54)}<big>${big}</big>${g.times>1&&q?`<span>You're on time ${q.time}</span>`:''}${L.fin?'':`<p>${after}</p>`}`;
-    main.textContent=L.demo==='undo'||L.demo==='rewind'?'Undoing…':L.demo?'Stop and undo':L.fin?(L.mode==='ref'?(L.refk<7?'Next: '+S[L.refk+1]:'Start over'):L.mode==='back'?'Practice again':L.mode!=='my'?'Another one':L.next>7?'Done':'Next: '+S[L.next]):L.off?'New plan':'Watch, then undo';
+    $('list').innerHTML=coach||L.find&&n===3&&L.mode!=='ref'?'':g.alg.map((m,j)=>{const now=q&&!L.fin&&j===q.row;return`<li class="${now?'now':L.fin||q&&j<q.row?'past':''}"><span>${j+1}</span>${g.tag==='line up'?'Spin the top':n===1&&m==='F2'?'Rotate Front 180°':Solve.word(m)}${now&&L.half?n===1?' (90° to go)':' (1 more)':''}</li>`}).join('');
+    $('info').innerHTML=L.find&&n===3&&L.mode!=='ref'?`${picture('lined',64)}<p>Make a line like this.</p>`:coach?(L.flip?'':`<button id="change">Pick again</button>`):`${L.prog||L.fin||L.demo||L.flip||n===2&&L.slot||n===3&&!L.lined&&L.line?'':`<button id="change">Pick again</button>`}${picture(g.tag,54)}<big>${big}</big>${g.times>1&&q?`<span>You're on time ${q.time}</span>`:''}${L.fin?'':`<p>${after}</p>`}`;
+    main.textContent=L.demo==='undo'||L.demo==='rewind'?'Undoing…':L.demo?'Stop and undo':L.fin?(L.mode==='ref'?(L.refk<7?'Next: '+S[L.refk+1]:'Start over'):L.mode==='back'?'Practice again':L.mode!=='my'?'Another one':L.next>7?'Done':'Next: '+(L.next===2?Solve.have(L.S).down===4?S[2]:nm(BOTTOM)+' floor':S[L.next])):L.off?'New plan':'Watch, then undo';
     main.disabled=L.demo==='undo'||L.demo==='rewind';nx.disabled=!!L.demo||L.fin&&L.mode!=='back'||L.off;
-    nx.textContent=L.fin&&L.mode==='back'?'New example':L.fin||L.demo?'Show next move':!L.held?'Turn it back':L.ready?(L.arrow?'Hide arrow':coach?'Show the move':'Show next move'):L.place?'Hide help':coach?(L.hint?'Show the move':'Show me where'):'Help me place it'}
+    nx.textContent=L.fin&&L.mode==='back'?'New example':L.fin||L.demo?'Show next move':!L.held?'Turn it back':L.ready?(L.arrow?'Hide arrow':coach?'Show the move':'Show next move'):L.find&&n===3&&!L.hint&&!L.place?'Show me where':L.place?'Hide help':coach?(L.hint?'Show the move':'Show me where'):'Help me place it'}
 
   /* ============ THE COURSE: from a scramble to solved, one lesson at a time ============
      It teaches how to find the next piece. It only shows a move when the person asks for it. */
+  const chips=m=>`<ol class="mv">${m.map((x,i)=>`<li><i>${i+1}</i>${x==='F2'?'Rotate Front 180°':Solve.word(x)}</li>`).join('')}</ol>`;
+  const row=(pic,html)=>`<div class="how">${pic}<div>${html}</div></div>`;
+  const kinds=(k,T,B,own)=>casesOf(k).filter(t=>t!=='down').map(t=>{const[r,n]=ruleOf(t)(T,B);return row(picture(t,56),`<p>${r}</p>${own?own(t):`<p><b>${n}</b></p>`}`)}).join('');
   const LESSON=[
     ()=>null,()=>null,
-    (T,B)=>({name:'Make a lily',goal:`4 ${B} petals around the ${T} center.`,how:[`Look only at <b>edges</b>, the pieces with 2 colors. There are 4 with ${B}. Always search in the same order, easiest first.`,`<b>Middle row:</b> ${B} faces you. Which side is it <b>touching</b>? That side carries it up. <b>1 turn.</b>`,`<b>Facing the floor:</b> turn the side it's on halfway. <b>2 turns.</b>`,`<b>Sideways</b>, in the top or bottom row: face it and do the 3-move fix. <b>3 turns.</b>`],watch:`Before each one, spin the top so the landing spot is <b>empty</b>. While you turn, look for the next ${B} edge. That's where the seconds are.`,art:['.B.BTB.B.','....1....','....2....']}),
-    (T,B)=>({name:'Flip the petals',goal:`A ${B} cross on the floor, with every side matching its center.`,how:[`Each petal has a second color on its <b>side</b>. Pick a petal and read it.`,`Spin only the top until that color meets the center of the <b>same color</b>.`,`Now that side is ready. Turn it halfway around, and the petal lands on the floor.`],watch:`Centers never move. That's why you match a petal to its center before you flip it.`,art:['.B.BTB.B.','.1..1....','.2..2....']}),
-    (T,B)=>({name:'Fill the floor',goal:`The floor is all ${B}, and the first row matches all the way around.`,how:[`Now look for <b>corners</b>, the pieces with 3 colors. Find one in the top row that has ${B}.`,`Read its other 2 colors. Its home is between those 2 centers.`,`Spin the top until the corner sits right above its home. Turn the cube so that spot is at the <b>front-right</b>. The moves drop it in.`],watch:`No ${B} corner in the top row? One is stuck in the wrong home. Do the moves there once to pop it out.`,art:['....T....','....1.111','....2.222']}),
-    T=>({name:'Second row',goal:`The first 2 rows match on every side.`,how:[`Find an edge in the top row with <b>no ${T}</b> on it.`,`Read its <b>side</b> tile. Spin the top until it meets its own center. You'll see a line of one color going down.`,`Now read its <b>top</b> tile. Is that color on the wall to your right or to your left? That's the way it goes.`],watch:`There are 2 sets of moves, one for left and one for right. They mirror each other.`,art:['....T....','...111111','...222222']}),
-    T=>({name:'Top cross',goal:`A ${T} cross on top.`,how:[`Look only at the ${T} <b>edges</b> on top. Pretend the corners aren't there.`,`They make a <b>dot</b>, an <b>L</b> or a <b>line</b>.`,`The shape tells you how to hold the cube. L points to the back-left. A line goes side to side.`],watch:`The sides don't have to match yet. You only want the cross.`,art:['.T.TTT.T.','...111111','...222222']}),
-    T=>({name:'The fish',goal:`The whole top is ${T}.`,how:[`Now look only at the top <b>corners</b>. Count how many have ${T} facing up.`,`<b>One</b> makes a fish. Its nose is the finished corner. Point the nose to the front-left.`,`<b>None or two</b>? Look at the front-left corner, and find where its ${T} tile is facing. That tells you how to hold it.`],watch:`It can take 1 to 3 rounds. After each round, count again.`,art:['.T.TTTTT.','...111111','...222222']}),
-    ()=>({name:'Headlights',goal:`Both top corners match the center on all 4 sides.`,how:[`Look at one side at a time. Compare only its 2 top <b>corner</b> tiles.`,`Same color? Those are <b>headlights</b>. Look all the way around for them.`,`Found them on one side? That side goes to the back.`],watch:`Before the last step, check all 4 sides. Every top corner has to match its center.`,art:['TTTTTTTTT','1.1111111','2.2222222']}),
-    ()=>({name:'Finish it',goal:'Every side is one color.',how:[`Look for a wall that's <b>one color</b> all the way up. That side goes to the back.`,`Now look at the top middle tile facing you. Which wall does it match, right or left?`,`That tells you how many times to do the moves.`],watch:`No finished wall? Do the moves once from any side, then look again.`,art:['TTTTTTTTT','111111111','222222222']})];
+    (T,B)=>({name:'Make a lily',goal:`Put 4 ${B} tiles around the ${T} center, like petals on a flower.`,why:`${T} is straight across from ${B}. Next, each petal flips over to the ${B} side, and that makes your cross.`,art:['.B.BTB.B.','....1....','....2....'],
+      hold:`<p>${T} on top. Find a ${B} tile on an <b>edge</b> (a piece with 2 colors), and turn the cube until it's in front of you. It will look like one of these.</p><p>The <b>white outline</b> is where it lands. If there's already ${B} there, spin the top first.</p>`,
+      moves:kinds(1,T,B,t=>chips(MOVES[t])).replace(/<p>Hold it so .*?<\/p>/g,''),after:`Do that 4 times.`}),
+    (T,B)=>({name:nm(BOTTOM)+' cross',goal:`Move the 4 petals down to the ${B} side. Every arm of the cross matches its center.`,art:['.B.BBB.B.','.1..1....','.2..2....'],tip:1,
+      hold:row(picture('down',56),`<p>Pick a petal. Look at the color on its <b>side</b>.</p><p>Spin the top until that color matches the center under it.</p><p>Hold that side in front of you.</p>`),
+      moves:chips(['F2']),after:`The petal goes straight down to ${B}. Do the same for the other 3.`}),
+    (T,B)=>({name:nm(BOTTOM)+' floor',goal:`Make the whole bottom ${B}. The side colors <b>don't</b> have to match yet.`,art:['BBBBBBBBB','211.1....','122.2....'],tip:1,
+      hold:row(picture('corner',56),`<p>Put an <b>empty corner</b> in front of you, on the right side, bottom row. It will <b>glow</b>.</p><p>Spin the top until a ${B} tile is <b>right above it</b>.</p>`),
+      moves:Solve.use[2]?WAYS[2].moves(T,B).slice(0,3).map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):`<p><b>The handshake</b></p>${chips(Solve.A.corner)}`,after:`${Solve.use[2]?'':`Repeat it until ${B} is on the bottom. `}Then go to the next empty corner.`,watch:`Is ${B} already in the corner, but facing sideways? Do the handshake right there until it's on the bottom.`}),
+    (T,B)=>({name:'Bottom row',goal:`Keep the ${B} floor, and make the bottom row match its centers all the way around.`,why:`Your floor is ${B}, but some corners are sitting in each other's spots.`,art:['BBBBBBBBB','111.1....','222.2....'],tip:1,
+      hold:row(picture('kick',56),`<p><b>1. Pop one up.</b> Put a corner that doesn't match in front of you, on the right side. Do part of a handshake:</p>${chips(Solve.A.kick)}`)+row(picture('home',56),`<p><b>2. Line it up.</b> That corner has ${B} and 2 other colors. Put the spot between those 2 centers at the front-right. Spin the top until the corner is <b>right above it</b>.</p>`),
+      moves:Solve.use[2]?WAYS[2].moves(T,B).slice(0,3).map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):`<p><b>The handshake</b></p>${chips(Solve.A.corner)}`,after:`${Solve.use[2]?'':`Repeat it until ${B} is on the bottom. `}If another corner pops up, take that one home the same way.`,watch:`Often the last corner only needs the first 3 moves. Once it's in, stop.`}),
+    T=>({name:'Second row',goal:`Fill in the 4 edges of the middle row.`,why:`${T} belongs on top. So a top edge with <b>no ${T}</b> on it belongs in the middle row.`,art:['....T....','...111111','...222222'],
+      hold:row(picture('lined',56),`<p>Find a top edge with no ${T}. Spin the top until its <b>side</b> color matches the center under it. Hold that side in front of you.</p>`)+`<p>Now look at the color on <b>top</b> of that edge. Is the center with that color on your right or your left?</p>`,
+      moves:row(picture('go right',56),`<p><b>Right moves</b></p>${chips(Solve.use[3]?Solve.A.right2:Solve.A.right)}`)+row(picture('go left',56),`<p><b>Left moves</b></p>${chips(Solve.use[3]?Solve.A.left2:Solve.A.left)}`),after:`Do that until all 4 are in.`,watch:`Does every top edge have ${T}? Then one is stuck in the middle row. Hold it at the front-right and do the Right moves once to pop it up.`}),
+    T=>({name:nm(TOP)+' cross',goal:`Make a ${T} cross on top. The sides don't have to match yet.`,art:['.T.TTT.T.','...111111','...222222'],
+      hold:`<p>Look only at the ${T} <b>edges</b> on top. Which shape do they make?</p>${kinds(4,T)}`,moves:(Solve.use[4]?`<p><b>L-shape</b></p>${chips(Solve.A.ell)}<p><b>Dot or line</b></p>`:'')+chips(Solve.A.cross)}),
+    T=>({name:'Fish',goal:`Make the whole top ${T}.`,art:['TTTTTTTTT','...111111','...222222'],
+      hold:`<p>Count the top <b>corners</b> that have ${T} facing up. Find your picture.</p>${kinds(5,T,null,Solve.use[5]?t=>chips(Solve.FISH[t]):null)}`,moves:Solve.use[5]?'':chips(Solve.A.fish),after:Solve.use[5]?'':`Not all ${T} yet? Count again, and go again. It can take up to 3 times.`}),
+    T=>({name:'Headlights',goal:`Make both top corners match the center on all 4 sides.`,art:['TTTTTTTTT','1.1111111','2.2222222'],
+      hold:`<p>Look at the 2 top corners on one side. Same color? Those are <b>headlights</b>. Check all 4 sides.</p>${kinds(6,T)}`,moves:Solve.use[6]?WAYS[6].moves().map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):chips(Solve.A.lights),after:'Look around again after the moves.'}),
+    T=>({name:'Finish',goal:'Make every side one color.',art:['TTTTTTTTT','111111111','222222222'],
+      hold:`<p>Look for a wall that's <b>one color</b> all the way up.</p>${kinds(7,T)}`,moves:Solve.use[7]?WAYS[7].moves().map(([t,m])=>`<p><b>${t}</b></p>${chips(m)}`).join(''):chips(Solve.A.last)})];
   /* a small drawing of a cube from the corner: top, front, right */
-  function iso([u,f,r],size){const side=Object.keys(SIDES).filter(s=>s!==TOP&&s!==BOTTOM),c={T:TOP,B:BOTTOM,1:side[0],2:side[2]},X=.866*33,Y=16.5,k=(o,a,b,i,j)=>[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([p,q])=>{p=p<i+.5?p+.06:p-.06;q=q<j+.5?q+.06:q-.06;return(o[0]+a[0]*p/1+b[0]*q).toFixed(1)+' '+(o[1]+a[1]*p+b[1]*q).toFixed(1)}).join('L');
-    const face=(s,o,a,b)=>[...s].map((ch,n)=>`<path d="M${k(o,a,b,n%3,n/3|0)}Z" fill="${c[ch]?esc(skin.colors[c[ch]]):'#6d6685'}" stroke="${c[ch]?esc(skin.colors[c[ch]]):'#6d6685'}" stroke-width="2" stroke-linejoin="round"/>`).join('');
-    return`<svg viewBox="8 -4 184 208" height="${size}" aria-hidden="true"><path d="M100 1 186 50.500V149.500L100 199 14 149.500V50.500Z" fill="#17131f" stroke="#17131f" stroke-width="7" stroke-linejoin="round"/>${face(u,[100,1],[X,Y],[-X,Y])}${face(f,[14.26,50.5],[X,Y],[0,33])}${face(r,[100,100],[X,-Y],[0,33])}</svg>`}
-  const LESSON2={ // what changes when one of the other ways is switched on
-    7:(T,l)=>{l.how[1]='Your count narrows it down: <b>1 up</b>, <b>2 up</b> or <b>none</b>.';l.how[2]=`Then see where the other corners' ${T} tiles face. Together, that's 1 of 7 patterns, and each has its own moves.`;l.watch="Find the pattern first, then hold the cube the way its picture shows."},
-    8:(T,l)=>{l.how[2]='Found them on one side? That side goes on the <b>left</b>.'},
-    9:(T,l)=>{l.how[2]='Right and left each have their own moves, done once.'}};
-  const lessonText=n=>{const l=LESSON[n](col(TOP),col(BOTTOM));if(Solve.use[n-2])LESSON2[n]?.(col(TOP),l);return`<p class="goal"><b>Goal:</b> ${l.goal}</p><ol>${l.how.map(h=>`<li>${h}</li>`).join('')}</ol><p class="watch">${l.watch}</p>`};
+  function iso([u,f,r,under],size){const side=Object.keys(SIDES).filter(s=>s!==TOP&&s!==BOTTOM),c={T:TOP,B:BOTTOM,1:side[0],2:side[2]},X=.866*33,Y=16.5,k=(o,a,b,i,j)=>[[i,j],[i+1,j],[i+1,j+1],[i,j+1]].map(([p,q])=>{p=p<i+.5?p+.06:p-.06;q=q<j+.5?q+.06:q-.06;return(o[0]+a[0]*p/1+b[0]*q).toFixed(1)+' '+(o[1]+a[1]*p+b[1]*q).toFixed(1)}).join('L');
+    const face=(s,o,a,b)=>[...s].map((ch,n)=>`<path d="M${k(o,a,b,n%3,n/3|0)}Z" fill="${ch==='o'?'#17131f':c[ch]?esc(skin.colors[c[ch]]):'#6d6685'}" stroke="${ch==='o'?'#fff':c[ch]?esc(skin.colors[c[ch]]):'#6d6685'}" stroke-width="${ch==='o'?7:2}" stroke-linejoin="round"/>`).join('');
+    return`<svg viewBox="8 -4 184 ${under?226:208}" height="${size}" aria-hidden="true"><path d="M100 1 186 50.500V149.500L100 199 14 149.500V50.500Z" fill="#17131f" stroke="#17131f" stroke-width="7" stroke-linejoin="round"/>${face(u,[100,1],[X,Y],[-X,Y])}${face(f,[14.26,50.5],[X,Y],[0,33])}${face(r,[100,100],[X,-Y],[0,33])}${under?`<path d="M44 171 71 186.500V205L44 189.500Z" fill="${esc(skin.colors[BOTTOM])}" stroke="#17131f" stroke-width="4" stroke-linejoin="round"/>`:''}</svg>`}
+  const lessonText=(n,brief)=>{const l=LESSON[n](col(TOP),col(BOTTOM)),pic=size=>iso(l.art,size)+(l.tip?'<p class="cap">Upside down, so you can see it</p>':'');
+    return`<h3><i>1</i>The goal</h3>${brief?'':pic('min(20vh,165px)')}<p>${l.goal}</p>${l.why?`<p><b>Why:</b> ${l.why}</p>`:''}<h3><i>2</i>How to hold it</h3>${brief&&n>6?`<p>See the patterns below.</p>`:l.hold}${l.moves?`<h3><i>3</i>The moves</h3>${l.moves}`:''}${l.after?`<p>${l.after}</p>`:''}${l.watch?`<p class="watch">${l.watch}</p>`:''}`};
   const card=(html,buttons)=>{$('lesson').innerHTML=`<div>${html}<nav>${buttons.map(([t,,main],i)=>`<button data-i="${i}"${main?' class="main"':''}>${t}</button>`).join('')}</nav></div>`;document.body.classList.add('lesson');$('lesson').scrollTop=0;$('lesson').onclick=e=>{const i=e.target.closest('button')?.dataset.i;if(i==null)return;document.body.classList.remove('lesson');dirty=true;buttons[i][1]?.()}};
-  const lesNow=()=>!L||L.next>7?0:L.step===1?(L.flip?3:2):L.step+2;
-  function lessonCard(n){const l=LESSON[n](col(TOP),col(BOTTOM));card(`<small>Step ${n} of 9</small><h2>${l.name}</h2>${iso(l.art,'min(24vh,190px)')}${lessonText(n)}`,[[n===2||n===3?'Let me find one':"I'm ready",()=>{},1]])}
+  const lesNow=()=>!L||L.next>7?0:L.step===1?(L.flip?3:2):L.step===2?(L.row?5:4):L.step+3;
+  function lessonCard(n){const l=LESSON[n](col(TOP),col(BOTTOM));card(`<small>Step ${n} of 10</small><h2>${l.name}</h2>${lessonText(n)}`,[["I'm ready",()=>{},1]])}
   function teach(){if(!L||L.mode!=='my'||L.demo||L.fin||document.body.classList.contains('ask'))return;const n=lesNow();if(!n||L.seen.includes(n))return;L.seen.push(n);save();lessonCard(n)}
   function courseStart(){const busy=hist.length>0&&!solved();
     const go=()=>{if(L)exit();scramble(()=>{racing=false;askFirst=true;open();askFirst=false})};
-    card(`<small>Tutorial</small><h2>From scrambled to solved</h2>${iso(['12BT.21B.','B1T.1.2T1','2.B12TT1.'].map(s=>s.replace(/\./g,'1')),'min(26vh,210px)')}<p>9 steps, one at a time. I won't tell you which piece to move. I'll teach you how to <b>find</b> it, and you'll hear it when you get one right.</p><p>Stuck? <b>Show me where</b> puts a ring around a piece. You can also watch the moves, and I'll undo them so you can try.</p>`,
+    card(`<small>Tutorial</small><h2>From scrambled to solved</h2>${iso(['12BT.21B.','B1T.1.2T1','2.B12TT1.'].map(s=>s.replace(/\./g,'1')),'min(26vh,210px)')}<p>10 steps, one at a time. Each one starts with <b>the goal</b>. Then you learn <b>how to hold the cube</b>, and then <b>the moves</b>.</p><p>Stuck? <b>Show me where</b> puts a ring around a piece. You can also watch the moves, and I'll undo them so you can try.</p>`,
       [['Scramble a cube for me',()=>busy?sure('Scramble this cube?',lose(),'Scramble',go):go(),1],...(solved()?[]:[['Use the cube I have open',()=>{askFirst=true;open();askFirst=false}]]),['Not now',()=>{}]])}
   let askFirst=false;
   /* how far along the first rows are */
   function tally(){const o=read(),u=topDir(o),S=seen(o,grip(u,AX.find(x=>Math.abs(x.dot(u))<.5).clone()));return{...Solve.have(S),step:Solve.step(S)}}
-  const points=t=>t.step===1?t.petals+2*t.homes:t.step===2?10+t.corners:t.step===3?20+t.mids:t.step*10;
-  const COACH={ // for the lily and the cross there are no moves to memorize, only something to look for
-    'mid right':B=>`${B} is facing you. The side it's <b>touching</b> can swing it up. Is its landing spot empty?`,'mid left':B=>`${B} is facing you. The side it's <b>touching</b> can swing it up. Is its landing spot empty?`,
-    'low under':B=>`${B} is facing the floor. Turn the side it's on until ${B} faces the sky. Is the spot above it empty?`,down:()=>`Read the tile on a petal's <b>side</b>. Spin the top until it meets its own center, then turn that side halfway.`};
+  const points=t=>t.step===1?t.petals+2*t.homes:t.step===2?(Solve.mem.row?15+t.corners:10+t.down):t.step===3?20+t.mids:t.step*10;
   const dots=(n,c)=>`<span class="dots" role="img" aria-label="${n} of 4">${[0,1,2,3].map(i=>`<i style="${i<n?`background:${esc(skin.colors[c])}`:''}"></i>`).join('')}</span>`;
   /* a ring around the piece, for "show me where" */
   const ring=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');for(const[w,k]of[[17,'#17131f'],[10,'#ff2f9e'],[3,'#ffffff']]){x.lineWidth=w;x.strokeStyle=k;x.beginPath();x.arc(64,64,50,0,7);x.stroke()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const G=new THREE.Group(),m=new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,side:THREE.DoubleSide});for(let i=0;i<4;i++){const q=new THREE.Mesh(new THREE.PlaneGeometry(1.12,1.12),m);q.renderOrder=6;G.add(q)}G.visible=false;root.add(G);return G})();
-  const EYE={'mid right':[[1,0,1,'F']],'mid left':[[-1,0,1,'F']],'low under':[[0,-1,1,'D']],'low front':[[0,-1,1,'F']],'top front':[[0,1,1,'F']],down:[[0,1,1,'F']],'pop corner':[[1,-1,1,'F'],[1,-1,1,'R']],'go right':[[0,1,1,'F'],[0,1,1,'U']],'go left':[[0,1,1,'F'],[0,1,1,'U']],'pop edge':[[1,0,1,'F'],[1,0,1,'R']],
+  const EYE={'mid right':[[1,0,1,'F']],'mid left':[[-1,0,1,'F']],'low under':[[0,-1,1,'D']],'low front':[[0,-1,1,'F']],'top front':[[0,1,1,'F']],down:[[0,1,1,'F']],sideways:[[1,-1,1,'F'],[1,-1,1,'R']],kick:[[1,-1,1,'F'],[1,-1,1,'R']],'go right':[[0,1,1,'F'],[0,1,1,'U']],'go left':[[0,1,1,'F'],[0,1,1,'U']],'pop edge':[[1,0,1,'F'],[1,0,1,'R']],
     dot:[[0,1,0,'U']],L:[[0,1,-1,'U'],[-1,1,0,'U']],line:[[1,1,0,'U'],[-1,1,0,'U']],one:[[-1,1,1,'U']],none:[[-1,1,1,'L']],two:[[-1,1,1,'F']],diag:[[-1,1,1,'F']],lights:[[-1,1,-1,'B'],[1,1,-1,'B']],lone:[[-1,1,-1,'B'],[1,1,-1,'B']],'line up':[[-1,1,1,'F'],[1,1,1,'F']],wall:[[0,1,-1,'B'],[0,0,-1,'B'],[0,-1,-1,'B']],'no wall':[[0,1,1,'F']],'no lights':[[-1,1,1,'F'],[1,1,1,'F']]};
   function showRing(){const h=L.hintAt;if(!h||!L.g)return;const tag=L.g.tag,ids=Solve.face(Solve.all([...Array(54).keys()],h.spin),h.k),F=Solve.FACE;let list=EYE[tag]||(Solve.use[6]&&tag==='lights'?EYE.lights:null);
-    if(tag==='corner')list=['U','F','R'].filter(f=>L.S[ids[Solve.id[Solve.key([1,1,1],...F[f])]]]===BOTTOM).map(f=>[1,1,1,f]);if(/^f /.test(tag))list=[[-1,1,1],[1,1,1],[-1,1,-1],[1,1,-1]].filter(p=>L.S[ids[Solve.id[Solve.key(p,...F.U)]]]===TOP).map(p=>[...p,'U']);if(Solve.use[6]&&(tag==='lights'||tag==='lone'))list=[[-1,1,-1,'L'],[-1,1,1,'L']];if(!list?.length)list=[[0,1,0,'U']];
+    if(tag==='corner'||tag==='home')list=['U','F','R'].filter(f=>L.S[ids[Solve.id[Solve.key([1,1,1],...F[f])]]]===BOTTOM).map(f=>[1,1,1,f]);if(/^f /.test(tag))list=[[-1,1,1],[1,1,1],[-1,1,-1],[1,1,-1]].filter(p=>L.S[ids[Solve.id[Solve.key(p,...F.U)]]]===TOP).map(p=>[...p,'U']);if(Solve.use[6]&&(tag==='lights'||tag==='lone'))list=[[-1,1,-1,'L'],[-1,1,1,'L']];if(!list?.length)list=[[0,1,0,'U']];
     ring.children.forEach((m,i)=>{m.visible=i<list.length;if(!m.visible)return;const[x,y,z,f]=list[i],t=Solve.T[ids[Solve.id[Solve.key([x,y,z],...F[f])]]],n=[0,0,0];n[t.a]=t.d;const N=out(L.H0,n);m.position.copy(out(L.H0,t.p)).addScaledVector(N,.76);m.quaternion.setFromUnitVectors(AX[2],N)});
     ring.visible=true;dirty=true;const t0=Solve.T[ids[Solve.id[Solve.key(list[0].slice(0,3),...F[list[0][3]])]]],n0=[0,0,0];n0[t0.a]=t0.d;const w=out(L.H0,n0).applyQuaternion(root.quaternion);if(w.z<.25){ // it is on a side you can't see: turn the cube to it
       const N=out(L.H0,n0),u=topDir(read());if(Math.abs(N.dot(u))<.5)goTo(grip(u,N));else if(N.dot(u)<0){const q=root.quaternion.clone(),ax=V(1,0,0);view={a:q,b:new THREE.Quaternion().setFromAxisAngle(ax,-1.25).multiply(q),t:performance.now()};spin=0}}}
@@ -1102,11 +1159,12 @@ function start(saved){
   /* after every turn: was something just finished? then say so, out loud */
   function check(undone){if(!L)return;const was=L.prog,len=L.seq.length,les=lesNow(),tag=L.tag,flip=L.flip,t0=L.tally||tally();noRing();L.hint=0;const t=L.tally=tally(),up0=points(t);
     L.note=L.good='';if(!undone&&!L.demo&&L.step===1&&L.mode!=='ref'&&!L.fin){const lost=t.petals+t.homes<t0.petals+t0.homes,m=hist.at(-1),b=hist.at(-2),again=m&&b&&m[0]===b[0]&&m[1]===b[1];
-      if(flip)L.note=t.petals+t.homes===4?'':again?"That petal isn't on its own center. Tap <b>Undo</b>, and match its side color first.":'Halfway. Turn the <b>same side</b> once more.';
-      else if(lost)L.note=`That knocked a petal off. Tap <b>Undo</b>, then spin the top so an <b>empty spot</b> is there first.`;else if(tag==='low under'&&t.under<t0.under&&t.petals===t0.petals)L.note='Halfway up. Turn the <b>same side</b> once more.'}
+      if(flip)L.note=t.petals+t.homes===4?'':again?"That petal isn't on its own center. Tap <b>Undo</b>, and match its side color first.":'Keep going. Rotate that <b>same side</b> the full 180°.';
+      else if(lost)L.note=`That knocked a petal off. Tap <b>Undo</b>, then spin the top so an <b>empty spot</b> is there first.`;else if(tag==='low under'&&t.under<t0.under&&t.petals===t0.petals)L.note='Keep going. Rotate that <b>same side</b> the full 180°.'}
     check0(undone);if(!L||L.demo)return;if(undone){L.top=Math.max(L.top||0,up0);return}
     const now=lesNow();if(L.fin)return;
-    if(up0>(L.top??0)&&t.step===L.step){L.top=up0;L.arrow=L.step===1?false:L.arrow;L.place=false;const n=L.step===1?(L.flip?t.homes:t.petals+t.homes):L.step===2?t.corners:t.mids;
+    if(L.rowNew){L.rowNew=0;L.top=points(t);sfx('step');sparkle(320);L.good='The floor is done!';draw();setTimeout(teach,1300)}
+    else if(up0>(L.top??0)&&t.step===L.step){L.top=up0;L.place=false;const n=L.step===1?(L.flip?t.homes:t.petals+t.homes):L.step===2?(les===4?t.down:t.corners):t.mids;
       if(les===2&&now===3){sfx('step');sparkle(320);L.good='The lily is done!';draw();setTimeout(teach,1300)}else{sfx('side',Math.min(5,n));sparkle(110);L.good=['','First one!','2 down.','3! One more.','All 4.'][n]||'';draw()}}
     else if(len&&was===len-1&&!L.prog&&!L.off&&L.step>3){sfx('right');L.good='Round done. Look again.';draw()}}
 
@@ -1119,7 +1177,7 @@ function start(saved){
     L.base=shot();L.demo=L.ready?'show':'place';L.stop=false;draw();noArrow();
     if(!held(L.H))await new Promise(r=>goTo(me.H,r));
     if(me.demo==='place'){for(const m of me.spin)if(go())await play(m,real(me.H,m));
-      if(go()){me.demo='show';me.seq=[];for(let t=1;t<=me.g.times;t++)me.g.alg.forEach((m,row)=>me.seq.push({m,mv:real(me.H,m),row,time:t}));draw();await wait(500)}}
+      if(go()){me.demo='show';me.seq=seqOf(me.g,me.H);draw();await wait(500)}}
     for(let i=from;go()&&me.demo==='show'&&i<me.seq.length;i++){me.prog=i;draw();await play(me.seq[i].m,me.seq[i].mv)}
     if(L!==me||!me.demo)return;noArrow();me.demo='undo';draw();if(!me.stop)await wait(900);
     while(did.length&&L===me&&me.demo){const[a,l,n]=did.pop();await doTurn([a,l,-n],170)}
@@ -1130,7 +1188,7 @@ function start(saved){
     while(hist.length>b.h&&L===me&&me.demo){const[a,l,k]=popMove();await doTurn([a,l,-k],Math.min(150,1500/n))}
     if(L!==me||!me.demo)return;
     putBack(b.p);spin=0;view={a:root.quaternion.clone(),b:new THREE.Quaternion().fromArray(b.view),t:performance.now(),done:()=>{
-      if(L!==me||!me.demo)return;me.demo=me.base=null;me.step=null;me.tag=b.tag;assess();show();save()}}}
+      if(L!==me||!me.demo)return;me.demo=me.base=null;me.step=null;me.tag=b.tag;Solve.mem.row=b.row||0;me.keep=1;me.slot=null;assess();show();save()}}}
 
   function stopDemo(hard){if(!L?.demo)return;L.stop=true;
     if(hard){flush();queue.length=0;putBack(L.base);L.demo=L.base=null;noArrow();L={...L}}}
@@ -1147,13 +1205,13 @@ function start(saved){
   $('picks').onclick=e=>{const d=e.target.closest('button')?.dataset||{},k=d.k;if(!k)return;if(k==='scan'){askScan();return}
     if(k==='ref'||L.mode==='ref'&&+k){stopDemo(true);flush();other(k==='ref'?(L.refk||(L.step>7?1:L.step)):+k);return}
     if(+k&&trail.marks[k]!=null)visit(+k,d.r==null?null:+d.r);else if(k==='first'){stopDemo(true);document.body.classList.add('ask')}else if(k)pick(k==='my'?k:+k)};
-  $('colors').innerHTML=Object.keys(SIDES).map(s=>`<button data-s="${s}"><i class="dot" style="background:${esc(skin.colors[s])}"></i> ${esc(nm(s))}</button>`).join('');
+  $('colors').innerHTML=Object.keys(SIDES).map(s=>`<button data-s="${s}"><i class="dot" style="background:${esc(skin.colors[s])}"></i> ${esc(nm(s))}<small>opposite ${esc(nm(OPP[s]))}</small></button>`).join('');
   $('colors').onclick=e=>{const s=e.target.closest('button')?.dataset.s;if(s)choose(s)};
   const answer=(t,told)=>{L.wrong=null;L.good=L.note='';L.right=!told;if(L.mode==='ref'){other(L.refk,t);return}
     if(!L.tags.includes(t)){sfx('wrong');L.wrong=t;draw();return}if(!told)sfx('right');L.tag=t;assess();save()};
   $('cases').onclick=e=>{noRing();const t=e.target.closest('button')?.dataset.t;if(t)answer(t)};
   $('info').onclick=e=>{if(e.target.closest('button')){L.tag=L.wrong=null;L.place=false;assess();save()}};
-  $('nextmove').onclick=()=>{if(document.body.classList.contains('asking')){if(!L.hint){L.hint=1;showRing();draw();return}L.hint=0;noRing();answer(L.g.tag,true);return}if(L.step===1&&L.mode!=='ref'&&!/front/.test(L.g.tag)&&!L.fin&&!L.ready&&!L.place&&!L.hint){L.hint=1;showRing();draw();return}noRing();if(L.fin){if(L.mode==='back')pick(L.visit.k);return}if(!L.H)return;if(!L.held){goTo(L.H);return}if(L.ready)L.arrow=!L.arrow;else L.place=!L.place;draw();follow()};
+  $('nextmove').onclick=()=>{if(document.body.classList.contains('asking')){if(!L.hint){L.hint=1;showRing();draw();return}L.hint=0;noRing();answer(L.g.tag,true);return}if(L.find&&L.step===3&&!L.hint&&!L.place&&!L.fin){L.hint=1;showRing();draw();return}noRing();if(L.fin){if(L.mode==='back')pick(L.visit.k);return}if(!L.H)return;if(!L.held){goTo(L.H);return}if(L.ready)L.arrow=!L.arrow;else L.place=!L.place;draw();follow()};
   $('watch').onclick=()=>{if(L.demo){L.stop=true;return}
     if(L.wrong){const t=L.wrong;flush();other(L.step,t);return}
     if(!L.g){exit();courseStart();return}
@@ -1263,14 +1321,14 @@ function start(saved){
   for(const f of['sfile','sfile2'])$(f).onchange=e=>{photo(e.target.files[0]);e.target.value=''};
   document.addEventListener('visibilitychange',()=>{if(document.hidden&&C?.video){stopCam();tell('Camera paused.');buttons('Start camera',true)}});
   /* ============ RULES PAGE: every scenario of a step together, to study and remember ============ */
-  const MOVES={'mid right':['R'],'mid left':["L'"],'low under':['F2'],'low front':Solve.A.lowFix,'top front':Solve.A.topFix,down:['F2'],corner:Solve.A.corner,'pop corner':Solve.A.corner,'go right':Solve.A.right,'go left':Solve.A.left,'pop edge':Solve.A.right,
+  const MOVES={'mid right':['R'],'mid left':["L'"],'low under':['F2'],'low front':Solve.A.lowFix,'top front':Solve.A.topFix,down:['F2'],corner:Solve.A.corner,sideways:Solve.A.corner,kick:Solve.A.kick,home:Solve.A.corner,'go right':Solve.A.right,'go left':Solve.A.left,'pop edge':Solve.A.right,
     dot:Solve.A.cross,L:Solve.A.cross,line:Solve.A.cross,none:Solve.A.fish,one:Solve.A.fish,two:Solve.A.fish,diag:Solve.A.fish,'no lights':Solve.A.lights,lone:Solve.A.lights,lights:Solve.A.lights,wall:Solve.A.last,'no wall':Solve.A.last};
   let rulesAt=1;
   function rules(k){const T=col(TOP),B=col(BOTTOM),S=STEPS(),list=casesOf(k),way=Solve.use[k]&&WAYS[k],own=way?[]:list.filter(t=>MOVES[t]),shared=own.length>1&&own.every(t=>MOVES[t].join()===MOVES[own[0]].join());rulesAt=k;
     const steps=m=>`<ol>${m.map(x=>`<li>${Solve.word(x)}</li>`).join('')}</ol>`;
-    $('rtabs').innerHTML=S.slice(1).map((t,i)=>`<button data-k="${i+1}" aria-pressed="${i+1===k}">${i?i+3:'2-3'}. ${esc(t)}</button>`).join('');
-    $('rbody').innerHTML=(k===1?[2,3]:[k+2]).map(n=>`<details${k===1&&n===3?'':' open'}><summary>${LESSON[n](T,B).name}</summary>${lessonText(n)}</details>`).join('')+`<h3 class="part">Every pattern</h3><p>${T} on top, ${B} on bottom. ${ASK[k](T,B)}</p>`+(k===1?`<section class="moves"><div><h3>The quick order for the lily</h3><ol><li>Middle row: 1 turn</li><li>Facing the floor: 2 turns</li><li>Sideways, top row: ${Solve.A.topFix.map(Solve.word).join(', ')}</li><li>Sideways, bottom row: ${Solve.A.lowFix.map(Solve.word).join(', ')}</li></ol><p>The 2 sideways fixes are twins. Only the first move changes direction.</p></div></section>`:'')+(k===5&&!way?`<p><b>The fish takes 1 to 3 rounds.</b> None or 2 corners always turns into 1 corner first. Then the 1 corner rule finishes it, in 1 or 2 rounds.</p><p><b>Still 2 corners after a round?</b> A finished corner was at the front-left. Put an unfinished one there instead.</p>`:'')+(k===6?`<p><b>Before you go on to Finish,</b> check all 4 sides. Both top corners must match each other <b>and the center</b> on every side.</p><p>You'll see headlights on all 4 sides, or 1 full wall and headlights on the other 3. A full wall counts as headlights. One full wall alone is not enough.</p><p><b>Exactly 2 or 3 full walls?</b> Turning can't cause that. Check the colors again. If it's true, a piece was put in wrong.</p>`:'')+(k===7&&!way?`<p><b>Still not solved?</b> Doing the moves 3 times puts the cube right back where it started. So count them, and keep the cube still between times.</p>`:'')+list.map(t=>{const[r,n,after]=ruleOf(t)(T,B);return`<section>${picture(t,84)}<div><h3>${CASE[t][0]}</h3><p>${r}</p><p><b>${n}.</b> ${after}</p>${way?way.moves(T,B).filter(m=>m[2]===t).map(m=>steps(m[1])).join(''):!shared&&MOVES[t]?steps(MOVES[t]):''}</div></section>`}).join('')
-      +(way&&k!==5?`<section class="moves"><div><h3>The moves</h3>${way.moves(T,B).map(([t,m])=>`<p><b>${t}</b></p>${steps(m)}`).join('')}${k===4?`<p><b>Dot or line</b></p>${steps(Solve.A.cross)}`:k===2?`<p><b>No ${B} corner on top</b></p>${steps(Solve.A.corner)}`:k===6?'':''}</div></section>`:'')
+    $('rtabs').innerHTML=S.slice(1).map((t,i)=>`<button data-k="${i+1}" aria-pressed="${i+1===k}">${i>1?i+4:i?'4-5':'2-3'}. ${i===1?'Floor, '+esc(t).toLowerCase():esc(t)}</button>`).join('');
+    $('rbody').innerHTML=(k===1?[2,3]:k===2?[4,5]:[k+3]).map(n=>`<details${n===3||n===5?'':' open'}><summary>${LESSON[n](T,B).name}</summary>${lessonText(n,true)}</details>`).join('')+`<h3 class="part">Every pattern</h3><p>${T} on top, ${B} on bottom. ${ASK[k](T,B)}</p>`+(k===1?`<p><b>Quickest first:</b> right or left side is 1 move. Underneath is 2. Top or bottom row is 3.</p>`:'')+(k===5&&!way?`<p><b>The fish takes 1 to 3 rounds.</b> None or 2 corners always turns into 1 corner first. Then the 1 corner rule finishes it, in 1 or 2 rounds.</p><p><b>Still 2 corners after a round?</b> A finished corner was at the front-left. Put an unfinished one there instead.</p>`:'')+(k===6?`<p><b>Before you go on to Finish,</b> check all 4 sides. Both top corners must match each other <b>and the center</b> on every side.</p><p>You'll see headlights on all 4 sides, or 1 full wall and headlights on the other 3. A full wall counts as headlights. One full wall alone is not enough.</p><p><b>Exactly 2 or 3 full walls?</b> Turning can't cause that. Check the colors again. If it's true, a piece was put in wrong.</p>`:'')+(k===7&&!way?`<p><b>Still not solved?</b> Doing the moves 3 times puts the cube right back where it started. So count them, and keep the cube still between times.</p>`:'')+list.map(t=>{const[r,n,after]=ruleOf(t)(T,B);return`<section>${picture(t,84)}<div><h3>${CASE[t][0]}</h3><p>${r}</p><p><b>${n}.</b> ${after}</p>${way?way.moves(T,B).filter(m=>m[2]===t).map(m=>steps(m[1])).join(''):!shared&&MOVES[t]?steps(MOVES[t]):''}</div></section>`}).join('')
+      +(way&&k!==5?`<section class="moves"><div><h3>The moves</h3>${way.moves(T,B).map(([t,m])=>`<p><b>${t}</b></p>${steps(m)}`).join('')}${k===4?`<p><b>Dot or line</b></p>${steps(Solve.A.cross)}`:k===2?`<p><b>${B} is sideways</b></p>${steps(Solve.A.corner)}`:k===6?'':''}</div></section>`:'')
       +(shared?`<section class="moves"><div><h3>The moves${own.length===list.length?', the same for all '+list.length:', the same for '+own.map(t=>'“'+CASE[t][0]+'”').join(' and ')}</h3>${steps(MOVES[own[0]])}</div></section>`:'');
     if(WAYS[k])$('rbody').innerHTML+=`<h3 class="part">Another way</h3><section class="way"><div><h3>${WAYS[k].name}</h3><p>${WAYS[k].why}</p>${way?'':`<details><summary>See the moves</summary>${WAYS[k].moves(T,B).map(([t,m])=>`<p><b>${t}</b></p>${steps(m)}`).join('')}</details>`}<button data-way="${k}" class="main">${way?'Go back to the usual way':'Use this way'}</button></div></section>`;
     on('rules',true);$('rbody').scrollTop=0;slideTo($('rtabs'),$('rtabs').querySelector('[aria-pressed=true]'))}
@@ -1694,7 +1752,7 @@ function start(saved){
   const cell=(at,on,t,n)=>`<button ${at} aria-pressed="${on}"><b>${t}</b>${n?`<span>${n}</span>`:''}</button>`,sw=(k,on,t,n)=>`<button class="sw" data-sw="${k}" role="switch" aria-checked="${on}"><span><b>${t}</b>${n?`<small>${n}</small>`:''}</span><i></i></button>`;
   function drawPanel(){const b=$('lbody'),at=b.dataset.tab===tab?b.scrollTop:0;b.dataset.tab=tab;b.className='panel';
     const about=s=>{const d=s===slot?null:readSlot(s),h=d?d.hist:hist,ms=d?d.ran:now();return s!==slot&&!d?'':`${h.length} ${h.length===1?'move':'moves'}${ms>999?' · '+clock(ms):''}${(d?d.learn:L)?' · in tutorial':''}`};
-    b.innerHTML=tab==='main'?sw('learn',!!L,'Tutorial','From scrambled to solved, 9 steps')
+    b.innerHTML=tab==='main'?sw('learn',!!L,'Tutorial','From scrambled to solved, 10 steps')
         +`<h3>Your cubes</h3><div class="cells two">${cell('data-slot="main"',slot==='main','Regular',about('main')||'Saved')}${slot==='scan'||readSlot('scan')?cell('data-slot="scan"',slot==='scan','Scanned',about('scan')):`<button data-do="scan" class="dash"><b>Scanned</b><span>Scan a real cube to add it</span></button>`}</div><p>Each one keeps its own progress. Switch whenever you want.</p>`
         +`<div class="cells two"><button data-do="scan"><b>Scan a cube</b><span>With your camera</span></button><button data-do="reset"><b>Back to solved</b><span>Every side one color</span></button></div><p>Best time: ${best?clock(best):'none yet'}</p>`
       :tab==='feel'?`<div class="cells">${Object.entries(FEELS).map(([k,f])=>cell(`data-feel="${k}"`,k===prefs.feel,f.name,f.note)).join('')}</div><p>Try it on the cube above. One spin is always one click.</p>${navigator.vibrate?sw('buzz',prefs.buzz,'Vibrate on each click'):''}`
@@ -1795,10 +1853,11 @@ function start(saved){
     if(spin>0){look(.11*spin,0);spin-=.012}
     if(since){const s=Math.floor(now()/1000);if(s!==sec){sec=s;$('time').textContent=clock(now())}}
     if(view){const k=calm.matches?1:Math.min(1,(performance.now()-view.t)/650),e=k*k*(3-2*k);root.quaternion.slerpQuaternions(view.a,view.b,e);dirty=true;if(k>=1){const v=view;view=null;v.done?.()}}
-    if(arrow.visible&&!calm.matches){const w=Math.sin(performance.now()/230);arrow.children[0].position.x=arrow.userData.round?0:w*.13;arrow.children[0].rotation.z=arrow.userData.round?-w*.16:0;
+    if(arrow.visible&&arrow.userData.sweep){sweepTick();dirty=true}
+    if(arrow.visible&&!calm.matches){const w=Math.sin(performance.now()/230);arrow.children[0].position.x=arrow.userData.round?0:w*.13;arrow.children[0].rotation.z=arrow.userData.round&&!arrow.userData.sweep?-w*.16:0;
       for(const s in SIDES)looks.glow[s].emissiveIntensity=looks.glow[s].userData.e+.2+.18*w;looks.glow.body.emissiveIntensity=.55+.35*w;dirty=true}
     const gap=t-lastFrame;lastFrame=t;if(gap<150&&!warm&&!Logo.busy()){pace+=(gap-pace)*.05;slow=pace>25?slow+1:0;if(slow>50&&sharp>1.1){sharp-=.3;slow=0;pace=16;fit()}} // a phone that cannot keep up gets a slightly softer picture instead of a jerky one
-    if(W)showTick();sparkTick();if(ring.visible){ring.children.forEach(m=>m.scale.setScalar(calm.matches?1:1+.09*Math.sin(performance.now()/170)));dirty=true}
+    if(W)showTick();sparkTick();if(nest.G.visible){nest.m.opacity=calm.matches?.9:.62+.38*Math.sin(performance.now()/260);dirty=true}if(ring.visible){ring.children.forEach(m=>m.scale.setScalar(calm.matches?1:1+.09*Math.sin(performance.now()/170)));dirty=true}
     if(warm){warm--;dirty=true}
     if(dirty&&L)tags();
     const c=document.body.classList,air=!sky.plain&&!calm.matches&&!c.contains('scan')&&!c.contains('rules')&&!c.contains('ask')&&!c.contains('lesson'); // the background drifts, at half speed when nothing else moves to save battery
@@ -1815,7 +1874,7 @@ function start(saved){
   if(resume)open(resume);try{if(Date.now()-sessionStorage.getItem('cube-scan')<30000){sessionStorage.removeItem('cube-scan');scanOpen()}}catch(e){}requestAnimationFrame(frame);
   addEventListener('pagehide',()=>{if(!scrambling)save()});
   window.claude?.hot?.snapshot(()=>scrambling?{}:state());
-  window.cube={check:()=>L&&{note:L.note,good:L.good,flip:L.flip,tally:L.tally,g:L.g,H:L.H,spin:L.spin,ready:L.ready},read,Solve,rules,courseStart,Logo,swapTo,sure:()=>sureGo,prefs,clicks,shown,tab:k=>{tab=k;drawLooks()},pull,slot:()=>slot,useSky:sky0=>{chose.sky=sky0;applySky()},draw1:()=>{skyTick(0,true);gl.clear();if(!sky.plain){gl.render(far,eyeCam);gl.clearDepth()}gl.render(scene,cam)},applySkin,wear,hideCube:v=>{root.visible=!v;dirty=true},CUBES,SKIES,celebrate,show:()=>W,turn:(a,l,n)=>turn(a,l,n,skin.turnMs,()=>played(a,l,n)),scramble,reset,undo,solved,flush,state,lesson:()=>L,learn:open,face:H=>{root.quaternion.copy(HOME).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...H)).invert());dirty=true}};
+  window.cube={check:()=>L&&{note:L.note,good:L.good,flip:L.flip,tally:L.tally,g:L.g,H:L.H,spin:L.spin,ready:L.ready},read,Solve,lessonCard,rules,courseStart,Logo,swapTo,sure:()=>sureGo,prefs,clicks,shown,tab:k=>{tab=k;drawLooks()},pull,slot:()=>slot,useSky:sky0=>{chose.sky=sky0;applySky()},draw1:()=>{skyTick(0,true);gl.clear();if(!sky.plain){gl.render(far,eyeCam);gl.clearDepth()}gl.render(scene,cam)},applySkin,wear,hideCube:v=>{root.visible=!v;dirty=true},CUBES,SKIES,celebrate,show:()=>W,turn:(a,l,n)=>turn(a,l,n,skin.turnMs,()=>played(a,l,n)),scramble,reset,undo,solved,flush,state,lesson:()=>L,learn:open,face:H=>{root.quaternion.copy(HOME).multiply(new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(...H)).invert());dirty=true}};
 }
 if(!window.THREE)$('intro').remove(),say('The 3D part did not load. Check your connection and reopen the page.');
 else if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
