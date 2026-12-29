@@ -16,7 +16,7 @@ h1{font-size:32px;line-height:1.05;font-weight:600;margin:0}
 dl{display:flex;gap:20px;margin:0;text-align:right}
 dl div{display:flex;flex-direction:column-reverse}
 dt{font-size:13px}dd{margin:0;font-size:22px;line-height:1.15;font-weight:600;font-variant-numeric:tabular-nums}
-</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Classic Cube"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07080e"><meta property="og:title" content="Classic Cube 74"><meta property="og:description" content="A 3D puzzle cube you can play, scan and learn to solve."><meta property="og:image" content="icon-512.png"><script>window.cubeBuild={id:'cube-d9720d96d0',when:'Dec 29, 1:02 AM'}</script></head><body>
+</style><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Classic Cube"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#07080e"><meta property="og:title" content="Classic Cube 74"><meta property="og:description" content="A 3D puzzle cube you can play, scan and learn to solve."><meta property="og:image" content="icon-512.png"><script>window.cubeBuild={id:'cube-5b8da3e6d4',when:'Dec 29, 1:08 AM'}</script></head><body>
 <style>
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 canvas:focus-visible{outline:3px solid var(--ink);outline-offset:-6px}
@@ -797,7 +797,7 @@ function start(saved){
       front:{top:steps({top:.058,rows:[[.95,.0,1],[.62,.026,.965],[.34,.044,.92]]}),under:stepsUnder([[1.05,1,0],[.8,.93,-.09],[.66,.84,-.2]])},
       back:{top:brilliant({top:.057,main:.46,rim:.6,star:.27}),under:stepsUnder([[.93,1,0],[.77,.955,-.06],[.69,.87,-.16]])},
       right:{top:brilliant({top:.058,main:.55,rim:.72,star:.32}),under:vees([[.13,.80,.55],[.36,.745,.32],[.6,.70,.06]])},
-      left:{top:null,under:[]},down:{top:brilliant({top:.064,main:.33,rim:.56,star:.19}),under:[]}};
+      left:{top:null,under:[]},down:{top:steps({top:.056,rows:[[.8,0,1],[.36,.047,.905]]}),under:[]}};
     const cutTop=planes=>{const P=[],N=[];for(const{poly,N:n}of facets(planes)){const flip=poly[1].clone().sub(poly[0]).cross(poly[2].clone().sub(poly[0])).dot(n)<0;for(let i=1;i<poly.length-1;i++)for(const v of flip?[poly[0],poly[i+1],poly[i]]:[poly[0],poly[i],poly[i+1]]){P.push(v.x,v.y,v.z);N.push(n.x,n.y,n.z)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(P.flatMap((v,i)=>i%3===2?[]:[v+.5]),2));return g};
     /* the opal is polished smooth: a pillow, a little higher in the middle */
     const pillow=()=>{const n=26,P=[],N=[],I=[],e=7,at=(i,j)=>{const x=(i/n*2-1),y=(j/n*2-1),r=(Math.abs(x)**e+Math.abs(y)**e)**(1/e),m=Math.max(Math.abs(x),Math.abs(y),1e-6),k=r>0?m/r:1;return[x*k*w*1.004,y*k*w*1.004,m]},z=m=>.062*(1-m**5)**.5-.004*m;
@@ -848,10 +848,10 @@ function start(saved){
           c+=(play(o,r,-.03,3.1,seed*7.)*1.15+play(o,r,-.15,2.1,seed*3.+4.)*.8)*vec3(1.05,.92,.7);
           c=c*(1.-F)+M(reflect(v,N),.4)*F*1.25;out1(c);}`,
       /* gold has only one color of mirror. The light that bounces twice between its faces comes back deeper and redder */
-      down:()=>HEAD+`void main(){vec3 N=normalize(n),v=normalize(p-eye);float top=smoothstep(.985,.999,N.z);
-          vec2 q=p.xy+seed;N=normalize(N+vec3(noise(q*5.)-.5,noise(q*5.+7.)-.5,0.)*.045+vec3(noise(q*230.)-.5,noise(q*230.+5.)-.5,0.)*.005);
-          vec3 d=reflect(v,N);float face=max(0.,dot(-v,N)),g=pow(1.-face,5.),e=dot(E(d,1.1),vec3(.33))*.75+dot(E(d,4.5),vec3(.33))*.7;
-          vec3 c=mix(vec3(.13,.03,.0),vec3(.54,.22,.01),smoothstep(.06,.34,e));c=mix(c,vec3(1.02,.56,.055),smoothstep(.25,.8,e));c=mix(c,vec3(2.3,1.62,.52),smoothstep(.8,3.2,e));c+=vec3(1.,.68,.26)*g*.45;c+=vec3(.06,.024,.001);out1(c);}`};
+      /* pure gold, like a polished bar: a straight, flat face and one clean edge. Gold has only one color of mirror, so the room does all the work */
+      down:()=>HEAD+`void main(){vec3 N=normalize(n),v=normalize(p-eye);float top=smoothstep(.985,.999,N.z);N=normalize(N+top*vec3(p.xy*.11,0.));
+          vec3 d=reflect(v,N);float face=max(0.,dot(-v,N)),g=pow(1.-face,5.),e=dot(E(d,.7+top*1.1),vec3(.33))*.8+dot(E(d,4.5),vec3(.33))*.75;
+          vec3 c=mix(vec3(.20,.062,.001),vec3(.68,.275,.007),smoothstep(.04,.28,e));c=mix(c,vec3(1.14,.575,.035),smoothstep(.22,.75,e));c=mix(c,vec3(2.5,1.75,.5),smoothstep(.8,3.4,e));c+=vec3(1.,.68,.22)*g*.45;c+=vec3(.07,.032,.001);out1(c);}`};
     const mats={};let N0=0;
     const mat=(s,k,arrow)=>{const id=s+k,m=mats[id]??=new THREE.ShaderMaterial({vertexShader:VS,fragmentShader:SH[s](),uniforms:{env:{value:null},pl:{value:V4([...CUT[s].under,flat(.056)])},seed:{value:new THREE.Vector2()},dimK:{value:k==='dim'?.4:k==='mute'?.5:1},gray:{value:k==='mute'?.8:0},lit:{value:0},litC:{value:new THREE.Color('#fff')}}});m.uniforms.env.value=room();m.uniforms.litC.value.set(arrow);
       if(k==='glow'&&!m.userData.on){m.userData.on=1;Object.defineProperty(m,'emissiveIntensity',{get:()=>m.uniforms.lit.value,set:v=>{m.uniforms.lit.value=v}})}m.userData.e=0;return m};
